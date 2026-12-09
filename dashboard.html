@@ -2392,9 +2392,24 @@
             </div>
           </div>
           <div class="master-notice" id="masterNotice" role="status"></div>
+          <div id="publicParticipantView">
+            <div class="app-panel-heading">
+              <div>
+                <h3>Daftar Peserta Aktif</h3>
+                <p>Data identitas pendidikan ditampilkan tanpa informasi kontak pribadi.</p>
+              </div>
+              <button class="master-button" id="refreshPublicParticipantsBtn" type="button">↻ Perbarui Daftar</button>
+            </div>
+            <div class="app-table-wrap">
+              <table class="app-table">
+                <thead><tr><th>ID Peserta</th><th>Nama Lengkap</th><th>Universitas / Kampus</th><th>Fakultas</th><th>Jurusan</th><th>Program Studi</th><th>Status</th></tr></thead>
+                <tbody id="publicParticipantRows"></tbody>
+              </table>
+            </div>
+          </div>
           <div id="masterAccessPanel">
-            <p id="masterAccessNote">Masuk dengan akun Google admin untuk mengelola master peserta dan verifikasi alias.</p>
-            <div id="googleSignInButton" class="google-signin-container"></div>
+            <button class="master-button primary" id="adminSignInTrigger" type="button">Kelola Master Data</button>
+            <div id="googleSignInButton" class="google-signin-container" hidden></div>
           </div>
           <div id="participantManagement" hidden>
             <div class="participant-filter-grid" aria-label="Filter peserta">
@@ -2868,6 +2883,7 @@
     let currentTrendDays = 30;
     let participantData = [];
     let participantAliases = [];
+    let publicParticipantData = [];
     let adminIdToken = '';
     let googleSignInReady = false;
     let googleSignInPromise = null;
@@ -2964,9 +2980,14 @@
     }
 
     async function setupGoogleSignIn() {
-      if (googleSignInReady) return;
+      const signInButton = document.getElementById('googleSignInButton');
+      const signInTrigger = document.getElementById('adminSignInTrigger');
+      if (googleSignInReady) {
+        signInButton.hidden = false;
+        signInTrigger.hidden = true;
+        return;
+      }
       if (googleSignInPromise) return googleSignInPromise;
-      document.getElementById('masterAccessNote').textContent = 'Memuat autentikasi Google...';
       googleSignInPromise = (async () => {
         const response = await fetch(`${API_URL}?action=googleAuthConfig`);
         const config = await response.json();
@@ -2979,24 +3000,24 @@
           callback: handleGoogleCredential,
           auto_select: false
         });
-        const button = document.getElementById('googleSignInButton');
-        button.innerHTML = '';
-        window.google.accounts.id.renderButton(button, {
+        signInButton.innerHTML = '';
+        window.google.accounts.id.renderButton(signInButton, {
           theme: 'outline',
           size: 'large',
           text: 'signin_with',
           shape: 'rectangular',
           locale: 'id'
         });
+        signInButton.hidden = false;
+        signInTrigger.hidden = true;
         googleSignInReady = true;
-        document.getElementById('masterAccessNote').textContent = 'Pilih akun Google admin untuk mengelola Master Peserta.';
       })();
       try {
         await googleSignInPromise;
       } catch (error) {
         googleSignInPromise = null;
-        document.getElementById('masterAccessNote').textContent =
-          'Masuk dengan akun Google admin untuk mengelola master peserta dan verifikasi alias.';
+        signInButton.hidden = true;
+        signInTrigger.hidden = false;
         throw error;
       }
     }
@@ -3041,6 +3062,7 @@
       participantAliases = result.aliases || [];
       document.getElementById('participantManagement').hidden = false;
       document.getElementById('aliasReviewPanel').hidden = false;
+      document.getElementById('publicParticipantView').hidden = true;
       document.getElementById('masterAccessPanel').hidden = true;
       document.getElementById('addParticipantBtn').hidden = false;
       document.getElementById('masterLogoutBtn').hidden = false;
@@ -3048,6 +3070,32 @@
       populateParticipantFilters();
       renderParticipantRows();
       renderPendingAliases();
+    }
+
+    async function loadPublicParticipants() {
+      const response = await fetch(`${API_URL}?action=activeParticipants`);
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        throw new Error(result.message || 'Daftar peserta aktif tidak dapat dimuat.');
+      }
+      publicParticipantData = result.participants || [];
+      document.getElementById('publicParticipantRows').innerHTML = publicParticipantData.length
+        ? publicParticipantData.map(person => `
+          <tr>
+            <td><strong>${esc(person.participantId)}</strong></td>
+            <td>${esc(person.fullName)}</td>
+            <td>${esc(person.university || '-')}</td>
+            <td>${esc(person.faculty || '-')}</td>
+            <td>${esc(person.department || '-')}</td>
+            <td>${esc(person.studyProgram || '-')}</td>
+            <td><span class="app-status">Aktif</span></td>
+          </tr>`).join('')
+        : '<tr><td class="app-empty" colspan="7">Belum ada peserta aktif pada Master Peserta.</td></tr>';
+      document.getElementById('publicParticipantView').hidden = false;
+      document.getElementById('participantManagement').hidden = true;
+      document.getElementById('aliasReviewPanel').hidden = true;
+      document.getElementById('masterAccessPanel').hidden = false;
+      hideMasterNotice('masterNotice');
     }
 
     function fillParticipantFilter(id, title, values) {
@@ -5105,6 +5153,39 @@
     }
 
     function setupMasterDataUi() {
+      document.getElementById('refreshPublicParticipantsBtn').addEventListener('click', async () => {
+        const button = document.getElementById('refreshPublicParticipantsBtn');
+        button.disabled = true;
+        try {
+          await loadPublicParticipants();
+          hideMasterNotice('masterNotice');
+        } catch (error) {
+          showMasterNotice('masterNotice', error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      document.getElementById('adminSignInTrigger').addEventListener('click', async () => {
+        const button = document.getElementById('adminSignInTrigger');
+        button.disabled = true;
+        hideMasterNotice('masterNotice');
+        try {
+          await setupGoogleSignIn();
+        } catch (error) {
+          const notConfigured = /GOOGLE_CLIENT_ID|ADMIN_EMAILS/.test(error.message);
+          showMasterNotice(
+            'masterNotice',
+            notConfigured
+              ? 'Pengelolaan admin belum dikonfigurasi. Daftar peserta aktif tetap dapat dilihat.'
+              : error.message,
+            true
+          );
+        } finally {
+          button.disabled = false;
+        }
+      });
+
       document.getElementById('refreshMasterDataBtn').addEventListener('click', async () => {
         const button = document.getElementById('refreshMasterDataBtn');
         button.disabled = true;
@@ -5124,11 +5205,15 @@
         participantAliases = [];
         document.getElementById('participantManagement').hidden = true;
         document.getElementById('aliasReviewPanel').hidden = true;
+        document.getElementById('publicParticipantView').hidden = false;
         document.getElementById('masterAccessPanel').hidden = false;
         document.getElementById('addParticipantBtn').hidden = true;
         document.getElementById('refreshMasterDataBtn').hidden = true;
         document.getElementById('masterLogoutBtn').hidden = true;
+        document.getElementById('adminSignInTrigger').hidden = false;
+        document.getElementById('googleSignInButton').hidden = true;
         hideMasterNotice('masterNotice');
+        loadPublicParticipants().catch(error => showMasterNotice('masterNotice', error.message, true));
       });
 
       document.getElementById('addParticipantBtn').addEventListener('click', () => openParticipantForm(null));
@@ -5286,7 +5371,7 @@
         if (adminIdToken) {
           loadMasterData().catch(error => showMasterNotice('masterNotice', error.message, true));
         } else {
-          setupGoogleSignIn().catch(error => showMasterNotice('masterNotice', error.message, true));
+          loadPublicParticipants().catch(error => showMasterNotice('masterNotice', error.message, true));
         }
       }
     }));
