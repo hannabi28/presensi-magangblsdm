@@ -14,7 +14,7 @@ function doGet(e) {
       const result = cleanupOldFiles30Days();
       return json({
         ok: true,
-        message: `Pembersihan berhasil: ${result.deletedCount} berkas (>30 hari) telah dipindahkan ke tempat sampah Google Drive. Data rekapan absensi di Spreadsheet dan Dashboard tetap aman tersimpan.`,
+        message: `Pembersihan berhasil: ${result.deletedCount} foto absensi (>30 hari) telah dipindahkan ke tempat sampah Google Drive. Data absensi admin dan bukti pendukung tetap tersimpan.`,
         deletedCount: result.deletedCount,
         skippedCount: result.skippedCount
       });
@@ -246,9 +246,8 @@ function json(value) {
 }
 
 /**
- * Menghapus/memindahkan ke tempat sampah berkas foto dan bukti pendukung di Google Drive
- * yang telah berumur lebih dari 30 hari.
- * Catatan: Data rekapan absensi di Spreadsheet dan Dashboard TIDAK DIHAPUS dan tetap tersimpan aman.
+ * Menghapus/memindahkan hanya foto absensi di Google Drive yang telah berumur lebih dari 30 hari.
+ * Data absensi di Spreadsheet serta bukti pendukung tidak dihapus.
  */
 function cleanupOldFiles30Days() {
   const folder = DRIVE_FOLDER_ID
@@ -264,7 +263,9 @@ function cleanupOldFiles30Days() {
   while (files.hasNext()) {
     const file = files.next();
     const createdTime = file.getDateCreated().getTime();
-    if (now - createdTime > thirtyDaysInMillis) {
+    const isImage = file.getMimeType().indexOf('image/') === 0;
+    const isAttendancePhoto = isImage && /^[\w-]+-\d{13}\.[a-z0-9]+$/i.test(file.getName());
+    if (isAttendancePhoto && now - createdTime > thirtyDaysInMillis) {
       try {
         file.setTrashed(true);
         deletedCount++;
@@ -278,7 +279,7 @@ function cleanupOldFiles30Days() {
     }
   }
 
-  const summary = `Pembersihan Drive selesai: ${deletedCount} berkas (>30 hari) dipindahkan ke tempat sampah. ${skippedCount} berkas berumur <= 30 hari dipertahankan.`;
+  const summary = `Pembersihan Drive selesai: ${deletedCount} foto absensi (>30 hari) dipindahkan ke tempat sampah. ${skippedCount} berkas lain atau foto yang masih baru dipertahankan.`;
   Logger.log(summary);
   if (failures.length) {
     throw new Error(`${summary} ${failures.length} berkas gagal dibersihkan: ${failures.slice(0, 10).join('; ')}`);
@@ -288,7 +289,7 @@ function cleanupOldFiles30Days() {
 
 /**
  * Memasang trigger otomatis harian di Google Apps Script (berjalan setiap hari jam 01.00 pagi)
- * sehingga berkas berumur lebih dari 30 hari di Google Drive otomatis terhapus secara berkala.
+ * sehingga foto absensi berumur lebih dari 30 hari di Google Drive otomatis terhapus secara berkala.
  */
 function setupDailyCleanupTrigger() {
   const triggers = ScriptApp.getProjectTriggers();
@@ -305,5 +306,5 @@ function setupDailyCleanupTrigger() {
     .create();
 
   Logger.log('Trigger harian pembersihan berkas >30 hari berhasil dipasang.');
-  return 'Trigger pembersihan otomatis harian berhasil dipasang. Berkas di Google Drive yang melewati 30 hari akan otomatis dipindahkan ke sampah.';
+  return 'Trigger pembersihan otomatis harian berhasil dipasang. Foto absensi di Google Drive yang melewati 30 hari akan otomatis dipindahkan ke sampah.';
 }

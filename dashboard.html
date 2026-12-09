@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="id">
 
 <head>
@@ -2140,7 +2140,7 @@
           <button class="app-refresh" type="button" onclick="render()">↻ Perbarui</button>
         </div>
       </div>
-      <div class="archive-notice">Data dashboard hanya menampilkan bulan berjalan. Data bulan sebelumnya tetap tersimpan di Google Sheets.</div>
+      <div class="archive-notice">Dashboard menampilkan daftar hadir hari ini. Data semua bulan tetap tersimpan dan dapat dilihat melalui Laporan serta Monitoring.</div>
 
       <section class="app-view active" id="dashboardView">
         <div class="app-panel">
@@ -2549,11 +2549,6 @@
 
     function todayKey() {
       return dateKey(new Date().toISOString());
-    }
-
-    function currentMonthRecords(records) {
-      const month = todayKey().slice(0, 7);
-      return records.filter(record => dateKey(record.date || record.dateLabel).slice(0, 7) === month);
     }
 
     function displayDate(record) {
@@ -3437,15 +3432,20 @@
     }
 
     function renderMonitoring(records) {
+      const range = reportRange();
+      const periodRecords = records.filter(record => {
+        const date = dateKey(record.date || record.dateLabel);
+        return (!range.from || date >= range.from) && (!range.to || date <= range.to);
+      });
       const peopleByName = new Map();
-      participantSummaries(records).forEach(person => {
+      participantSummaries(periodRecords).forEach(person => {
         const key = person.name.toLocaleLowerCase('id-ID');
         if (!peopleByName.has(key)) peopleByName.set(key, person);
         else if (!peopleByName.get(key).department && person.department) peopleByName.get(key).department = person.department;
       });
       const people = Array.from(peopleByName.values());
       const summaries = new Map();
-      absenceSummary(records).forEach(item => {
+      absenceSummary(periodRecords).forEach(item => {
         const key = item.name.toLocaleLowerCase('id-ID');
         const existing = summaries.get(key);
         if (!existing) summaries.set(key, { ...item });
@@ -3476,13 +3476,19 @@
     }
 
     function showMonitorDetail(name) {
-      const days = attendanceDays(currentRecords).filter(day => day.name === name);
-      const summary = absenceSummary(currentRecords)
+      const range = reportRange();
+      const periodRecords = currentRecords.filter(record => {
+        const date = dateKey(record.date || record.dateLabel);
+        return (!range.from || date >= range.from) && (!range.to || date <= range.to);
+      });
+      const days = attendanceDays(periodRecords).filter(day => day.name === name);
+      const summary = absenceSummary(periodRecords)
         .filter(item => item.name.toLocaleLowerCase('id-ID') === name.toLocaleLowerCase('id-ID'))
         .reduce((total, item) => total + item.total, 0);
+      const periodLabel = document.getElementById('analysisRangeLabel').textContent || 'Periode pilihan';
       document.getElementById('monitorDetailTitle').textContent = `Detail Monitoring - ${name}`;
       document.getElementById('monitorDetailSubtitle').textContent =
-        `Periode seluruh data · ${summary ? `${summary} hari setara tidak hadir` : 'Tidak ada pelanggaran tercatat'}`;
+        `Periode ${periodLabel} · ${summary ? `${summary} hari setara tidak hadir` : 'Tidak ada pelanggaran tercatat'}`;
       const rows = days.map(day => {
         const inTime = day.checkIn ? activityTime(day.checkIn) : '';
         const outTime = day.checkOut ? activityTime(day.checkOut) : '';
@@ -3520,7 +3526,7 @@
 
     async function render() {
       try {
-        const records = currentMonthRecords(await getRecords());
+        const records = await getRecords();
         currentRecords = records;
 
         const participants = participantSummaries(records);
@@ -4368,9 +4374,9 @@
 
     async function cleanupDriveFiles() {
       const confirmed = confirm(
-        'Bersihkan berkas foto & bukti di Google Drive yang sudah melewati 30 hari?\n\n' +
-        '• Berkas foto/bukti dukung >30 hari akan dipindahkan ke tempat sampah Google Drive untuk menghemat kuota penyimpanan.\n' +
-        '• Data rekapan absensi (nama, tanggal, jurusan, alasan, status) TETAP TERSIMPAN AMAN di Google Sheets & Dashboard.\n\n' +
+        'Bersihkan foto absensi di Google Drive yang sudah melewati 30 hari?\n\n' +
+        '• Hanya foto absensi >30 hari yang dipindahkan ke tempat sampah Google Drive.\n' +
+        '• Bukti pendukung dan seluruh data absensi admin tetap tersimpan untuk Laporan dan Monitoring.\n\n' +
         'Lanjutkan?'
       );
       if (!confirmed) return;
@@ -4398,22 +4404,26 @@
       document.querySelectorAll('.app-nav [data-view]').forEach(item => item.classList.toggle('active', item === button));
       document.querySelectorAll('.app-view').forEach(view => view.classList.toggle('active', view.id === button.dataset.view));
       const isReport = button.dataset.view === 'reportView';
+      const isMonitoring = button.dataset.view === 'monitorView';
       document.getElementById('pageTitle').textContent = isReport ? 'Analisis Presensi' : button.querySelector('.nav-label').textContent;
       document.getElementById('pageBreadcrumb').textContent = isReport
         ? 'Monitoring dan rekapitulasi kehadiran peserta magang / PKL'
         : 'Monitoring kehadiran peserta magang / PKL';
-      document.getElementById('analysisRangeControls').classList.toggle('visible', isReport);
+      document.getElementById('analysisRangeControls').classList.toggle('visible', isReport || isMonitoring);
       document.getElementById('appContent').classList.toggle('analysis-mode', isReport);
+      if (isMonitoring) renderMonitoring(currentRecords);
     }));
     document.getElementById('reportPeriod').addEventListener('change', () => {
       reportRange();
       renderReport(currentRecords);
       renderAttendanceAnalysis(currentRecords);
+      renderMonitoring(currentRecords);
     });
     ['reportFrom', 'reportTo'].forEach(id => document.getElementById(id).addEventListener('change', () => {
       document.getElementById('reportPeriod').value = 'custom';
       renderReport(currentRecords);
       renderAttendanceAnalysis(currentRecords);
+      renderMonitoring(currentRecords);
     }));
     document.getElementById('reportPerson').addEventListener('change', () => renderReport(currentRecords));
     document.getElementById('analysisPerson').addEventListener('change', () => renderAttendanceAnalysis(currentRecords));
