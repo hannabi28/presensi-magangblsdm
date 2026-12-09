@@ -2020,6 +2020,11 @@
       color: #a9343c
     }
 
+    .google-signin-container {
+      min-height: 40px;
+      margin: 8px 0 14px
+    }
+
     .participant-profile-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2387,7 +2392,10 @@
             </div>
           </div>
           <div class="master-notice" id="masterNotice" role="status"></div>
-          <p id="masterAccessNote">Masuk dengan kode admin untuk mengelola master peserta dan verifikasi alias.</p>
+          <div id="masterAccessPanel">
+            <p id="masterAccessNote">Masuk dengan akun Google admin untuk mengelola master peserta dan verifikasi alias.</p>
+            <div id="googleSignInButton" class="google-signin-container"></div>
+          </div>
           <div id="participantManagement" hidden>
             <div class="participant-filter-grid" aria-label="Filter peserta">
               <input id="participantSearch" type="search" placeholder="Cari nama, ID, NIM, atau kontak..." aria-label="Cari peserta">
@@ -2754,24 +2762,6 @@
     </section>
   </main>
 
-  <div id="masterLoginModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="masterLoginTitle">
-    <div class="modal-content app-detail-modal master-modal">
-      <button class="master-button" type="button" data-close-modal="masterLoginModal">Tutup</button>
-      <div style="clear:both;padding-top:10px">
-        <h2 id="masterLoginTitle">Akses Admin Master Peserta</h2>
-        <p>Masukkan kode admin yang disimpan pada Script Properties Google Apps Script.</p>
-        <form id="masterLoginForm">
-          <label for="adminTokenInput">Kode admin</label>
-          <input id="adminTokenInput" type="password" autocomplete="current-password" required>
-          <div class="master-notice" id="adminLoginError" role="alert"></div>
-          <div class="participant-actions" style="justify-content:flex-end;margin-top:12px">
-            <button class="master-button primary" type="submit">Masuk</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
   <div id="participantFormModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="participantFormTitle">
     <div class="modal-content app-detail-modal master-modal">
       <button class="master-button" type="button" data-close-modal="participantFormModal">Tutup</button>
@@ -2878,7 +2868,9 @@
     let currentTrendDays = 30;
     let participantData = [];
     let participantAliases = [];
-    let adminToken = '';
+    let adminIdToken = '';
+    let googleSignInReady = false;
+    let googleSignInPromise = null;
     let selectedMasterParticipantId = '';
     const PARTICIPANT_FORM_FIELDS = [
       'fullName', 'nim', 'faculty', 'department', 'studyProgram', 'university',
@@ -2945,7 +2937,7 @@
     }
 
     async function masterDataRequest(action, values = {}) {
-      const payload = { ...values, action, adminToken: values.adminToken || adminToken };
+      const payload = { ...values, action, idToken: values.idToken || adminIdToken };
       const response = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2954,6 +2946,75 @@
       const result = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.message || 'Permintaan master peserta gagal.');
       return result;
+    }
+
+    function loadGoogleIdentityLibrary() {
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Layanan login Google tidak dapat dimuat. Periksa koneksi internet.'));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function setupGoogleSignIn() {
+      if (googleSignInReady) return;
+      if (googleSignInPromise) return googleSignInPromise;
+      document.getElementById('masterAccessNote').textContent = 'Memuat autentikasi Google...';
+      googleSignInPromise = (async () => {
+        const response = await fetch(`${API_URL}?action=googleAuthConfig`);
+        const config = await response.json();
+        if (!response.ok || !config.ok || !config.clientId) {
+          throw new Error(config.message || 'Konfigurasi login Google tidak tersedia.');
+        }
+        await loadGoogleIdentityLibrary();
+        window.google.accounts.id.initialize({
+          client_id: config.clientId,
+          callback: handleGoogleCredential,
+          auto_select: false
+        });
+        const button = document.getElementById('googleSignInButton');
+        button.innerHTML = '';
+        window.google.accounts.id.renderButton(button, {
+          theme: 'outline',
+          size: 'large',
+          text: 'signin_with',
+          shape: 'rectangular',
+          locale: 'id'
+        });
+        googleSignInReady = true;
+        document.getElementById('masterAccessNote').textContent = 'Pilih akun Google admin untuk mengelola Master Peserta.';
+      })();
+      try {
+        await googleSignInPromise;
+      } catch (error) {
+        googleSignInPromise = null;
+        document.getElementById('masterAccessNote').textContent =
+          'Masuk dengan akun Google admin untuk mengelola master peserta dan verifikasi alias.';
+        throw error;
+      }
+    }
+
+    async function handleGoogleCredential(response) {
+      if (!response || !response.credential) {
+        showMasterNotice('masterNotice', 'Google tidak mengirim token identitas. Coba masuk kembali.', true);
+        return;
+      }
+      try {
+        const login = await masterDataRequest('adminLogin', { idToken: response.credential });
+        adminIdToken = response.credential;
+        await loadMasterData();
+        showMasterNotice('masterNotice', `Akses admin aktif untuk ${login.email}.`);
+      } catch (error) {
+        adminIdToken = '';
+        showMasterNotice('masterNotice', error.message, true);
+      }
     }
 
     function showMasterNotice(id, message, isError = false) {
@@ -2980,7 +3041,7 @@
       participantAliases = result.aliases || [];
       document.getElementById('participantManagement').hidden = false;
       document.getElementById('aliasReviewPanel').hidden = false;
-      document.getElementById('masterAccessNote').hidden = true;
+      document.getElementById('masterAccessPanel').hidden = true;
       document.getElementById('addParticipantBtn').hidden = false;
       document.getElementById('masterLogoutBtn').hidden = false;
       document.getElementById('refreshMasterDataBtn').hidden = false;
@@ -5044,27 +5105,6 @@
     }
 
     function setupMasterDataUi() {
-      document.getElementById('masterLoginForm').addEventListener('submit', async event => {
-        event.preventDefault();
-        const token = document.getElementById('adminTokenInput').value;
-        const submitButton = event.currentTarget.querySelector('button[type="submit"]');
-        submitButton.disabled = true;
-        hideMasterNotice('adminLoginError');
-        try {
-          await masterDataRequest('adminLogin', { adminToken: token });
-          adminToken = token;
-          await loadMasterData();
-          document.getElementById('adminTokenInput').value = '';
-          document.getElementById('masterLoginModal').classList.remove('open');
-          showMasterNotice('masterNotice', 'Akses admin berhasil. Data Master Peserta telah dimuat.');
-        } catch (error) {
-          adminToken = '';
-          showMasterNotice('adminLoginError', error.message, true);
-        } finally {
-          submitButton.disabled = false;
-        }
-      });
-
       document.getElementById('refreshMasterDataBtn').addEventListener('click', async () => {
         const button = document.getElementById('refreshMasterDataBtn');
         button.disabled = true;
@@ -5079,12 +5119,12 @@
       });
 
       document.getElementById('masterLogoutBtn').addEventListener('click', () => {
-        adminToken = '';
+        adminIdToken = '';
         participantData = [];
         participantAliases = [];
         document.getElementById('participantManagement').hidden = true;
         document.getElementById('aliasReviewPanel').hidden = true;
-        document.getElementById('masterAccessNote').hidden = false;
+        document.getElementById('masterAccessPanel').hidden = false;
         document.getElementById('addParticipantBtn').hidden = true;
         document.getElementById('refreshMasterDataBtn').hidden = true;
         document.getElementById('masterLogoutBtn').hidden = true;
@@ -5243,10 +5283,10 @@
       document.getElementById('appContent').classList.toggle('analysis-mode', isReport);
       if (isMonitoring) renderMonitoring(currentRecords);
       if (isParticipants) {
-        if (adminToken) {
+        if (adminIdToken) {
           loadMasterData().catch(error => showMasterNotice('masterNotice', error.message, true));
         } else {
-          document.getElementById('masterLoginModal').classList.add('open');
+          setupGoogleSignIn().catch(error => showMasterNotice('masterNotice', error.message, true));
         }
       }
     }));

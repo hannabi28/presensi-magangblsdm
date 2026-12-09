@@ -52,6 +52,12 @@ function doGet(e) {
         }));
       return json({ ok: true, participants: participants });
     }
+    if (e.parameter.action === 'googleAuthConfig') {
+      const clientId = PropertiesService.getScriptProperties().getProperty('GOOGLE_CLIENT_ID') || '';
+      return json(clientId
+        ? { ok: true, clientId: clientId }
+        : { ok: false, message: 'Properti Script GOOGLE_CLIENT_ID belum dikonfigurasi.' });
+    }
   }
 
   const sheet = getSheet();
@@ -285,27 +291,65 @@ function getIdentityMap() {
   return { participants: participants, aliases: aliases };
 }
 
-function verifyAdminToken(suppliedToken) {
-  const configuredToken = PropertiesService.getScriptProperties().getProperty('ADMIN_TOKEN');
-  if (!configuredToken) {
-    throw new Error('Properti Script ADMIN_TOKEN belum dikonfigurasi.');
+function verifyGoogleAdminToken(idToken) {
+  const properties = PropertiesService.getScriptProperties();
+  const clientId = properties.getProperty('GOOGLE_CLIENT_ID');
+  const allowedEmails = String(properties.getProperty('ADMIN_EMAILS') || '')
+    .split(',')
+    .map(email => email.trim().toLocaleLowerCase('en-US'))
+    .filter(Boolean);
+  if (!clientId) throw new Error('Properti Script GOOGLE_CLIENT_ID belum dikonfigurasi.');
+  if (!allowedEmails.length) throw new Error('Properti Script ADMIN_EMAILS belum dikonfigurasi.');
+  if (!idToken) throw new Error('Token login Google tidak tersedia. Silakan masuk kembali.');
+
+  let response;
+  try {
+    response = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo', {
+      method: 'post',
+      payload: { id_token: String(idToken) },
+      muteHttpExceptions: true
+    });
+  } catch (error) {
+    throw new Error(`Verifikasi akun Google gagal: ${error.message}`);
   }
-  if (!suppliedToken || String(suppliedToken) !== configuredToken) {
-    throw new Error('Kode admin tidak valid.');
+  if (response.getResponseCode() !== 200) {
+    throw new Error('Token login Google tidak valid atau telah kedaluwarsa. Silakan masuk kembali.');
   }
+
+  let claims;
+  try {
+    claims = JSON.parse(response.getContentText());
+  } catch (error) {
+    throw new Error('Respons verifikasi akun Google tidak valid.');
+  }
+  const email = String(claims.email || '').trim().toLocaleLowerCase('en-US');
+  const issuer = String(claims.iss || '');
+  if (claims.aud !== clientId ||
+    !['accounts.google.com', 'https://accounts.google.com'].includes(issuer) ||
+    String(claims.email_verified).toLowerCase() !== 'true' ||
+    !claims.sub ||
+    !Number.isFinite(Number(claims.exp)) ||
+    Number(claims.exp) <= Math.floor(Date.now() / 1000)) {
+    throw new Error('Identitas Google tidak dapat diverifikasi untuk aplikasi ini.');
+  }
+  if (!allowedEmails.includes(email)) {
+    throw new Error('Akun Google ini tidak diizinkan mengelola Master Peserta.');
+  }
+  return email;
 }
 
 function handleMasterDataAction(data) {
   if (data.action === 'adminLogin') {
-    verifyAdminToken(data.adminToken);
-    return { ok: true, message: 'Akses admin berhasil diverifikasi.' };
+    const email = verifyGoogleAdminToken(data.idToken);
+    return { ok: true, email: email, message: 'Akses admin Google berhasil diverifikasi.' };
   }
 
-  verifyAdminToken(data.adminToken);
+  const email = verifyGoogleAdminToken(data.idToken);
   if (data.action === 'getMasterData') {
     ensureUnlinkedAttendanceReviews();
     return {
       ok: true,
+      email: email,
       participants: readSheetObjects(getParticipantsSheet()),
       aliases: readSheetObjects(getAliasesSheet())
     };
