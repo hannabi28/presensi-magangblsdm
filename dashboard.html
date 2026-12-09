@@ -2388,7 +2388,7 @@
             <div class="participant-actions">
               <button class="master-button" id="refreshMasterDataBtn" type="button" hidden>↻ Perbarui</button>
               <button class="master-button" id="masterLogoutBtn" type="button" hidden>Keluar Admin</button>
-              <button class="master-button primary" id="addParticipantBtn" type="button" hidden>＋ Tambah Peserta Baru</button>
+              <button class="master-button primary" id="addParticipantBtn" type="button" hidden>＋ Tambah Peserta Magang</button>
             </div>
           </div>
           <div class="master-notice" id="masterNotice" role="status"></div>
@@ -2419,7 +2419,8 @@
               <select id="participantDepartment" aria-label="Filter jurusan"><option value="">Semua Jurusan</option></select>
               <select id="participantProgram" aria-label="Filter program studi"><option value="">Semua Program Studi</option></select>
               <select id="participantStatus" aria-label="Filter status magang">
-                <option value="">Semua Status</option><option>Aktif</option><option>Selesai Magang</option>
+                <option value="">Semua Peserta</option><option value="Aktif">Peserta Aktif</option>
+                <option value="Selesai Magang">Peserta Selesai Magang</option><option value="Nonaktif">Peserta Nonaktif</option>
               </select>
               <select id="participantMonth" aria-label="Filter bulan mulai magang">
                 <option value="">Semua Bulan Mulai</option>
@@ -2432,7 +2433,7 @@
             </div>
             <div class="app-table-wrap">
               <table class="app-table">
-                <thead><tr><th>ID Peserta</th><th>Nama Lengkap</th><th>Universitas / Kampus</th><th>Fakultas</th><th>Jurusan</th><th>Program Studi</th><th>Status</th><th>Aksi</th></tr></thead>
+                <thead><tr><th>No.</th><th>Nama Lengkap Peserta</th><th>NIM / NIS</th><th>Fakultas</th><th>Jurusan</th><th>Program Studi</th><th>Universitas / Kampus</th><th>Mulai Magang</th><th>Selesai Magang</th><th>Status Magang</th><th>Aksi</th></tr></thead>
                 <tbody id="participantRows"></tbody>
               </table>
             </div>
@@ -2782,10 +2783,10 @@
       <button class="master-button" type="button" data-close-modal="participantFormModal">Tutup</button>
       <div style="clear:both;padding-top:10px">
         <h2 id="participantFormTitle">Tambah Peserta Baru</h2>
-        <p>ID peserta permanen; nama, fakultas, jurusan, program studi, dan kampus dapat diperbarui tanpa mengubah riwayat.</p>
+        <p>ID peserta dibuat otomatis dan permanen; perubahan identitas tidak mengubah riwayat presensi.</p>
         <form id="participantForm">
           <div class="participant-form-grid">
-            <label>ID Peserta<input name="participantId" id="participantIdInput" required maxlength="40" autocomplete="off"></label>
+            <label>ID Peserta<input name="participantId" id="participantIdInput" maxlength="40" autocomplete="off" readonly placeholder="Dibuat otomatis saat disimpan"></label>
             <label>Nama Lengkap<input name="fullName" required maxlength="150"></label>
             <label>NIM / NIS (opsional)<input name="nim" maxlength="60"></label>
             <label>Fakultas<input name="faculty" maxlength="120"></label>
@@ -2796,7 +2797,7 @@
             <label>Email (opsional)<input name="email" type="email" maxlength="160"></label>
             <label>Tanggal Mulai Magang<input name="internshipStart" type="date"></label>
             <label>Tanggal Selesai Magang<input name="internshipEnd" type="date"></label>
-            <label>Status Magang<select name="internshipStatus" required><option>Aktif</option><option>Selesai Magang</option></select></label>
+            <label>Status Magang<select name="internshipStatus" required><option>Aktif</option><option>Selesai Magang</option><option>Nonaktif</option></select></label>
           </div>
           <div class="master-notice" id="participantFormError" role="alert"></div>
           <div class="participant-actions" style="justify-content:flex-end">
@@ -2831,6 +2832,7 @@
         <div class="alias-add-row">
           <input id="aliasNameInput" type="text" maxlength="150" placeholder="Masukkan variasi nama">
           <button class="master-button primary" id="addAliasBtn" type="button">Tambah Alias</button>
+          <button class="master-button" id="cancelAliasEditBtn" type="button" hidden>Batal Edit</button>
         </div>
         <div class="master-notice" id="aliasManageNotice" role="status"></div>
         <div class="app-table-wrap">
@@ -2888,6 +2890,7 @@
     let googleSignInReady = false;
     let googleSignInPromise = null;
     let selectedMasterParticipantId = '';
+    let selectedEditingAliasId = '';
     const PARTICIPANT_FORM_FIELDS = [
       'fullName', 'nim', 'faculty', 'department', 'studyProgram', 'university',
       'phone', 'email', 'internshipStart', 'internshipEnd', 'internshipStatus'
@@ -3155,22 +3158,26 @@
       const people = filteredParticipants();
       document.getElementById('participantCount').textContent =
         `Menampilkan ${people.length} dari ${participantData.length} peserta. Filter bulan/tahun memakai tanggal mulai magang.`;
-      document.getElementById('participantRows').innerHTML = people.length ? people.map(person => `
+      document.getElementById('participantRows').innerHTML = people.length ? people.map((person, index) => `
         <tr>
-          <td><strong>${esc(person.participantId)}</strong></td>
-          <td>${esc(person.fullName)}</td>
-          <td>${esc(person.university || '-')}</td>
+          <td>${index + 1}</td>
+          <td><strong>${esc(person.fullName)}</strong><small class="participant-id-caption">ID ${esc(person.participantId)}</small></td>
+          <td>${esc(person.nim || '-')}</td>
           <td>${esc(person.faculty || '-')}</td>
           <td>${esc(person.department || '-')}</td>
           <td>${esc(person.studyProgram || '-')}</td>
+          <td>${esc(person.university || '-')}</td>
+          <td>${esc(masterDate(person.internshipStart))}</td>
+          <td>${esc(masterDate(person.internshipEnd))}</td>
           <td><span class="app-status ${person.internshipStatus === 'Aktif' ? '' : 'warning'}">${esc(person.internshipStatus || 'Tidak diketahui')}</span></td>
           <td><div class="participant-row-actions">
             <button class="master-button" type="button" data-participant-action="detail" data-participant-id="${esc(person.participantId)}">Detail</button>
             <button class="master-button" type="button" data-participant-action="edit" data-participant-id="${esc(person.participantId)}">Edit</button>
-            <button class="master-button" type="button" data-participant-action="aliases" data-participant-id="${esc(person.participantId)}">Alias</button>
-            ${person.internshipStatus === 'Aktif' ? `<button class="master-button danger" type="button" data-participant-action="archive" data-participant-id="${esc(person.participantId)}">Arsipkan</button>` : ''}
+            <button class="master-button" type="button" data-participant-action="aliases" data-participant-id="${esc(person.participantId)}">Kelola Alias</button>
+            ${person.internshipStatus === 'Aktif' ? `<button class="master-button danger" type="button" data-participant-action="deactivate" data-participant-id="${esc(person.participantId)}">Nonaktifkan</button>` : ''}
+            <button class="master-button danger" type="button" data-participant-action="delete" data-participant-id="${esc(person.participantId)}">Hapus</button>
           </div></td>
-        </tr>`).join('') : '<tr><td class="app-empty" colspan="8">Tidak ada peserta yang cocok dengan filter.</td></tr>';
+        </tr>`).join('') : '<tr><td class="app-empty" colspan="11">Tidak ada peserta yang cocok dengan filter.</td></tr>';
     }
 
     function activeParticipantOptions(selectedId = '') {
@@ -3205,14 +3212,14 @@
       hideMasterNotice('participantFormError');
       document.getElementById('participantFormTitle').textContent = person ? 'Edit Data Peserta' : 'Tambah Peserta Baru';
       const idInput = document.getElementById('participantIdInput');
-      idInput.readOnly = Boolean(person);
+      idInput.readOnly = true;
+      idInput.value = person ? person.participantId : '';
       PARTICIPANT_FORM_FIELDS.forEach(field => {
         const input = form.elements.namedItem(field);
         const value = person ? String(person[field] || '') : '';
         input.value = ['internshipStart', 'internshipEnd'].includes(field) ? value.slice(0, 10) : value;
       });
-      if (person) form.elements.namedItem('participantId').value = person.participantId;
-      else form.elements.namedItem('internshipStatus').value = 'Aktif';
+      if (!person) form.elements.namedItem('internshipStatus').value = 'Aktif';
       document.getElementById('participantFormModal').classList.add('open');
     }
 
@@ -3237,7 +3244,7 @@
       if (!person) return;
       selectedMasterParticipantId = person.participantId;
       document.getElementById('aliasManageTitle').textContent = `Alias Nama — ${person.fullName}`;
-      document.getElementById('aliasNameInput').value = '';
+      resetAliasEdit();
       document.getElementById('aliasNameInput').disabled = person.internshipStatus !== 'Aktif';
       document.getElementById('addAliasBtn').disabled = person.internshipStatus !== 'Aktif';
       hideMasterNotice('aliasManageNotice');
@@ -3246,14 +3253,25 @@
     }
 
     function renderParticipantAliases() {
+      const person = participantById(selectedMasterParticipantId);
       const aliases = participantAliases.filter(alias =>
         alias.status === 'ACTIVE' &&
         String(alias.participantId) === String(selectedMasterParticipantId)
       );
       document.getElementById('participantAliasRows').innerHTML = aliases.length ? aliases.map(alias => `
         <tr><td>${esc(alias.aliasName)}</td><td>${esc(masterDate(alias.createdAt))}</td>
-        <td><button class="master-button danger" type="button" data-remove-alias="${esc(alias.aliasId)}">Hapus Alias</button></td></tr>
+        <td>
+          ${person && person.internshipStatus === 'Aktif' ? `<button class="master-button" type="button" data-edit-alias="${esc(alias.aliasId)}">Edit Alias</button>` : ''}
+          <button class="master-button danger" type="button" data-remove-alias="${esc(alias.aliasId)}">Hapus Alias</button>
+        </td></tr>
       `).join('') : '<tr><td class="app-empty" colspan="3">Belum ada alias terverifikasi.</td></tr>';
+    }
+
+    function resetAliasEdit() {
+      selectedEditingAliasId = '';
+      document.getElementById('aliasNameInput').value = '';
+      document.getElementById('addAliasBtn').textContent = 'Tambah Alias';
+      document.getElementById('cancelAliasEditBtn').hidden = true;
     }
 
     function displayDate(record) {
@@ -5228,13 +5246,22 @@
           openParticipantForm(person);
         } else if (button.dataset.participantAction === 'aliases') {
           openAliasManager(person.participantId);
-        } else if (button.dataset.participantAction === 'archive') {
-          if (!confirm(`Arsipkan ${person.fullName} (${person.participantId})? Riwayat presensinya tetap tersimpan.`)) return;
+        } else if (button.dataset.participantAction === 'deactivate' || button.dataset.participantAction === 'delete') {
+          const deleting = button.dataset.participantAction === 'delete';
+          const prompt = deleting
+            ? `Hapus ${person.fullName} (${person.participantId}) dari daftar? Data identitas akan diarsipkan agar riwayat presensi tetap terhubung.`
+            : `Nonaktifkan ${person.fullName} (${person.participantId})? Peserta tidak dapat melakukan presensi baru, tetapi riwayat tetap tersimpan.`;
+          if (!confirm(prompt)) return;
           button.disabled = true;
           try {
-            await masterDataRequest('archiveParticipant', { participantId: person.participantId });
+            const result = await masterDataRequest(
+              deleting ? 'deleteParticipant' : 'deactivateParticipant',
+              { participantId: person.participantId }
+            );
             await loadMasterData();
-            showMasterNotice('masterNotice', `${person.fullName} berhasil diarsipkan; riwayat presensi tetap tersedia.`);
+            showMasterNotice('masterNotice', result.message || (deleting
+              ? 'Peserta dihapus dari daftar dan riwayat tetap terhubung.'
+              : 'Peserta berhasil dinonaktifkan.'));
           } catch (error) {
             showMasterNotice('masterNotice', error.message, true);
           } finally {
@@ -5251,10 +5278,11 @@
         submitButton.disabled = true;
         hideMasterNotice('participantFormError');
         try {
-          await masterDataRequest('saveParticipant', values);
+          const result = await masterDataRequest('saveParticipant', values);
           document.getElementById('participantFormModal').classList.remove('open');
           await loadMasterData();
-          showMasterNotice('masterNotice', 'Data peserta berhasil disimpan ke Google Spreadsheet.');
+          const participantId = result.participant && result.participant.participantId;
+          showMasterNotice('masterNotice', `${result.message || 'Data peserta berhasil disimpan ke Google Spreadsheet.'}${participantId ? ` ID Peserta: ${participantId}.` : ''}`);
         } catch (error) {
           showMasterNotice('participantFormError', error.message, true);
         } finally {
@@ -5304,20 +5332,22 @@
         const input = document.getElementById('aliasNameInput');
         const aliasName = input.value.trim();
         if (!aliasName) {
-          showMasterNotice('aliasManageNotice', 'Masukkan variasi nama yang ingin ditambahkan.', true);
+          showMasterNotice('aliasManageNotice', selectedEditingAliasId ? 'Masukkan nama alias yang baru.' : 'Masukkan variasi nama yang ingin ditambahkan.', true);
           return;
         }
         const button = document.getElementById('addAliasBtn');
+        const editingAlias = Boolean(selectedEditingAliasId);
         button.disabled = true;
         try {
-          const result = await masterDataRequest('addAlias', {
-            participantId: selectedMasterParticipantId,
-            aliasName
-          });
+          const result = editingAlias
+            ? await masterDataRequest('editAlias', { aliasId: selectedEditingAliasId, aliasName })
+            : await masterDataRequest('addAlias', { participantId: selectedMasterParticipantId, aliasName });
           await loadMasterData();
-          input.value = '';
+          resetAliasEdit();
           renderParticipantAliases();
-          showMasterNotice('aliasManageNotice', result.message || 'Alias berhasil ditambahkan dan diverifikasi.');
+          showMasterNotice('aliasManageNotice', result.message || (editingAlias
+            ? 'Alias nama berhasil diperbarui.'
+            : 'Alias berhasil ditambahkan dan diverifikasi.'));
         } catch (error) {
           showMasterNotice('aliasManageNotice', error.message, true);
         } finally {
@@ -5326,6 +5356,18 @@
         }
       });
       document.getElementById('participantAliasRows').addEventListener('click', async event => {
+        const editButton = event.target.closest('[data-edit-alias]');
+        if (editButton) {
+          const alias = participantAliases.find(item => String(item.aliasId) === String(editButton.dataset.editAlias));
+          if (!alias) return;
+          selectedEditingAliasId = String(alias.aliasId);
+          document.getElementById('aliasNameInput').value = alias.aliasName;
+          document.getElementById('addAliasBtn').textContent = 'Simpan Alias';
+          document.getElementById('cancelAliasEditBtn').hidden = false;
+          hideMasterNotice('aliasManageNotice');
+          document.getElementById('aliasNameInput').focus();
+          return;
+        }
         const button = event.target.closest('[data-remove-alias]');
         if (!button) return;
         if (!confirm('Hapus alias ini? Presensi terdahulu tetap tercatat dan tidak berubah.')) return;
@@ -5340,6 +5382,7 @@
           button.disabled = false;
         }
       });
+      document.getElementById('cancelAliasEditBtn').addEventListener('click', resetAliasEdit);
 
       document.querySelectorAll('[data-close-modal]').forEach(button => button.addEventListener('click', () => {
         document.getElementById(button.dataset.closeModal).classList.remove('open');

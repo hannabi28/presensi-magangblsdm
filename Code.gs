@@ -11,7 +11,7 @@ const ATTENDANCE_HEADERS = [
 const PARTICIPANT_HEADERS = [
   'participantId', 'fullName', 'nim', 'faculty', 'department',
   'studyProgram', 'university', 'phone', 'email', 'internshipStart',
-  'internshipEnd', 'internshipStatus', 'createdAt', 'updatedAt'
+  'internshipEnd', 'internshipStatus', 'createdAt', 'updatedAt', 'deletedAt'
 ];
 const ALIAS_HEADERS = [
   'aliasId', 'attendanceId', 'participantId', 'aliasName', 'normalizedName',
@@ -41,7 +41,7 @@ function doGet(e) {
     }
     if (e.parameter.action === 'activeParticipants') {
       const participants = readSheetObjects(getParticipantsSheet())
-        .filter(person => person.internshipStatus === 'Aktif')
+        .filter(person => person.internshipStatus === 'Aktif' && !person.deletedAt)
         .map(person => ({
           participantId: person.participantId,
           fullName: person.fullName,
@@ -350,7 +350,7 @@ function handleMasterDataAction(data) {
     return {
       ok: true,
       email: email,
-      participants: readSheetObjects(getParticipantsSheet()),
+      participants: readSheetObjects(getParticipantsSheet()).filter(person => !person.deletedAt),
       aliases: readSheetObjects(getAliasesSheet())
     };
   }
@@ -360,7 +360,10 @@ function handleMasterDataAction(data) {
   try {
     if (data.action === 'saveParticipant') return saveParticipant(data);
     if (data.action === 'archiveParticipant') return archiveParticipant(data.participantId);
+    if (data.action === 'deactivateParticipant') return deactivateParticipant(data.participantId);
+    if (data.action === 'deleteParticipant') return deleteParticipant(data.participantId);
     if (data.action === 'addAlias') return addParticipantAlias(data);
+    if (data.action === 'editAlias') return editParticipantAlias(data);
     if (data.action === 'verifyAlias') return verifyPendingAlias(data.aliasId, data.participantId);
     if (data.action === 'rejectAlias') return rejectPendingAlias(data.aliasId);
     if (data.action === 'deleteAlias') return deleteParticipantAlias(data.aliasId);
@@ -371,14 +374,25 @@ function handleMasterDataAction(data) {
 }
 
 function saveParticipant(data) {
-  const participantId = String(data.participantId || '').trim();
+  const requestedParticipantId = String(data.participantId || '').trim();
   const fullName = String(data.fullName || '').trim();
   const status = String(data.internshipStatus || '').trim();
+  const sheet = getParticipantsSheet();
+  const participants = readSheetObjects(sheet);
+  const existing = requestedParticipantId
+    ? participants.find(person =>
+      String(person.participantId || '').toLocaleLowerCase('id-ID') === requestedParticipantId.toLocaleLowerCase('id-ID')
+    )
+    : null;
+  if (requestedParticipantId && !existing) {
+    throw new Error('ID Peserta dibuat otomatis oleh sistem. Kosongkan ID saat menambahkan peserta baru.');
+  }
+  const participantId = existing ? String(existing.participantId) : generateParticipantId(participants);
   if (!/^[A-Za-z0-9._-]{2,40}$/.test(participantId)) {
     throw new Error('ID Peserta wajib 2–40 karakter dan hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung.');
   }
   if (!fullName) throw new Error('Nama lengkap wajib diisi.');
-  if (!['Aktif', 'Selesai Magang'].includes(status)) throw new Error('Status magang tidak valid.');
+  if (!['Aktif', 'Selesai Magang', 'Nonaktif'].includes(status)) throw new Error('Status magang tidak valid.');
 
   const internshipStart = validateDate(data.internshipStart, 'Tanggal mulai magang');
   const internshipEnd = validateDate(data.internshipEnd, 'Tanggal selesai magang');
@@ -386,13 +400,8 @@ function saveParticipant(data) {
     throw new Error('Tanggal selesai magang tidak boleh sebelum tanggal mulai.');
   }
 
-  const sheet = getParticipantsSheet();
-  const participants = readSheetObjects(sheet);
-  const existing = participants.find(person =>
-    String(person.participantId || '').toLocaleLowerCase('id-ID') === participantId.toLocaleLowerCase('id-ID')
-  );
-  if (existing && String(existing.participantId) !== participantId) {
-    throw new Error(`ID Peserta sudah dipakai dengan format ${existing.participantId}. ID bersifat permanen.`);
+  if (existing && existing.deletedAt) {
+    throw new Error('Peserta yang sudah dihapus tidak dapat diedit. Buat peserta baru dengan ID otomatis.');
   }
   const nim = String(data.nim || '').trim();
   if (nim && participants.some(person =>
@@ -413,6 +422,7 @@ function saveParticipant(data) {
   participant.internshipEnd = internshipEnd;
   participant.createdAt = existing ? existing.createdAt : new Date().toISOString();
   participant.updatedAt = new Date().toISOString();
+  participant.deletedAt = '';
 
   const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
   const existingRow = existing
@@ -433,6 +443,14 @@ function saveParticipant(data) {
   return { ok: true, message: 'Data peserta berhasil disimpan.', participant: participant };
 }
 
+function generateParticipantId(participants) {
+  const highestNumber = participants.reduce((highest, person) => {
+    const match = String(person.participantId || '').match(/^MGN-(\d+)$/i);
+    return match ? Math.max(highest, Number(match[1])) : highest;
+  }, 0);
+  return `MGN-${String(highestNumber + 1).padStart(4, '0')}`;
+}
+
 function validateDate(value, label) {
   const date = String(value || '').trim();
   if (!date) return '';
@@ -451,6 +469,30 @@ function archiveParticipant(participantId) {
   sheet.getRange(rowNumber, headers.indexOf('internshipStatus') + 1).setValue('Selesai Magang');
   sheet.getRange(rowNumber, headers.indexOf('updatedAt') + 1).setValue(new Date().toISOString());
   return { ok: true, message: 'Peserta diarsipkan. Riwayat presensinya tetap tersimpan.' };
+}
+
+function deactivateParticipant(participantId) {
+  const id = String(participantId || '').trim();
+  const sheet = getParticipantsSheet();
+  const rowNumber = findSheetRowByValue(sheet, 'participantId', id);
+  if (!rowNumber) throw new Error('Peserta tidak ditemukan.');
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  sheet.getRange(rowNumber, headers.indexOf('internshipStatus') + 1).setValue('Nonaktif');
+  sheet.getRange(rowNumber, headers.indexOf('updatedAt') + 1).setValue(new Date().toISOString());
+  return { ok: true, message: 'Peserta dinonaktifkan. Riwayat presensinya tetap tersimpan.' };
+}
+
+function deleteParticipant(participantId) {
+  const id = String(participantId || '').trim();
+  const sheet = getParticipantsSheet();
+  const rowNumber = findSheetRowByValue(sheet, 'participantId', id);
+  if (!rowNumber) throw new Error('Peserta tidak ditemukan.');
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const now = new Date().toISOString();
+  sheet.getRange(rowNumber, headers.indexOf('internshipStatus') + 1).setValue('Nonaktif');
+  sheet.getRange(rowNumber, headers.indexOf('deletedAt') + 1).setValue(now);
+  sheet.getRange(rowNumber, headers.indexOf('updatedAt') + 1).setValue(now);
+  return { ok: true, message: 'Peserta dihapus dari daftar. Identitas dan riwayat tetap diarsipkan agar presensi lama tidak terputus.' };
 }
 
 function addParticipantAlias(data) {
@@ -499,6 +541,50 @@ function addParticipantAlias(data) {
     verifiedAt: new Date().toISOString()
   });
   return { ok: true, message: 'Alias berhasil ditambahkan dan diverifikasi admin.' };
+}
+
+function editParticipantAlias(data) {
+  const aliasId = String(data.aliasId || '').trim();
+  const aliasName = String(data.aliasName || '').trim();
+  const normalizedName = normalizeParticipantName(aliasName);
+  if (!normalizedName) throw new Error('Alias nama wajib diisi.');
+
+  const sheet = getAliasesSheet();
+  const rowNumber = findSheetRowByValue(sheet, 'aliasId', aliasId);
+  if (!rowNumber) throw new Error('Alias tidak ditemukan.');
+  const alias = readSheetRowObject(sheet, rowNumber);
+  if (alias.status !== 'ACTIVE') {
+    throw new Error('Hanya alias terverifikasi yang dapat diedit.');
+  }
+
+  const participant = findParticipantById(String(alias.participantId || ''));
+  if (!participant || participant.internshipStatus !== 'Aktif') {
+    throw new Error('Alias hanya dapat diedit untuk peserta aktif.');
+  }
+  if (normalizeParticipantName(participant.fullName) === normalizedName) {
+    throw new Error('Alias sama dengan nama utama peserta.');
+  }
+
+  const participants = readSheetObjects(getParticipantsSheet());
+  const aliases = readSheetObjects(sheet);
+  const conflictsWithParticipant = participants.some(person =>
+    String(person.participantId) !== String(participant.participantId) &&
+    normalizeParticipantName(person.fullName) === normalizedName
+  );
+  const conflictsWithAlias = aliases.some(item =>
+    String(item.aliasId) !== aliasId &&
+    item.status === 'ACTIVE' &&
+    String(item.normalizedName) === normalizedName
+  );
+  if (conflictsWithParticipant || conflictsWithAlias) {
+    throw new Error('Alias ini sama dengan nama atau alias peserta lain. Pilih variasi yang tidak ambigu.');
+  }
+
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  sheet.getRange(rowNumber, headers.indexOf('aliasName') + 1).setValue(aliasName);
+  sheet.getRange(rowNumber, headers.indexOf('normalizedName') + 1).setValue(normalizedName);
+  sheet.getRange(rowNumber, headers.indexOf('verifiedAt') + 1).setValue(new Date().toISOString());
+  return { ok: true, message: 'Alias nama berhasil diperbarui.' };
 }
 
 function verifyPendingAlias(aliasId, participantId) {
@@ -582,7 +668,7 @@ function deleteParticipantAlias(aliasId) {
 function findParticipantById(participantId) {
   if (!participantId) return null;
   return readSheetObjects(getParticipantsSheet()).find(person =>
-    String(person.participantId || '') === participantId
+    String(person.participantId || '') === participantId && !person.deletedAt
   ) || null;
 }
 
@@ -625,7 +711,7 @@ function resolveAttendanceIdentity(name, requestedParticipantId, attendanceId, d
       aliases.some(alias => String(alias.participantId) === requestedId &&
         String(alias.normalizedName) === normalizedName);
     if (matchesSelectedName) {
-      if (selected.internshipStatus !== 'Aktif') {
+      if (selected.deletedAt || selected.internshipStatus !== 'Aktif') {
         throw new Error('Masa magang peserta telah selesai. Hubungi admin bila data presensi ini perlu dikoreksi.');
       }
       return { participantId: requestedId, pendingAlias: false };
@@ -644,7 +730,7 @@ function resolveAttendanceIdentity(name, requestedParticipantId, attendanceId, d
   if (candidateIds.size === 1) {
     const participantId = Array.from(candidateIds)[0];
     const participant = participants.find(person => String(person.participantId) === participantId);
-    if (participant && participant.internshipStatus !== 'Aktif') {
+    if (participant && (participant.deletedAt || participant.internshipStatus !== 'Aktif')) {
       throw new Error('Masa magang peserta telah selesai. Hubungi admin bila data presensi ini perlu dikoreksi.');
     }
     if (participant) return { participantId: participantId, pendingAlias: false };
