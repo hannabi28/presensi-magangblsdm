@@ -1316,6 +1316,17 @@
       font-weight: 600
     }
 
+    .today-time {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap
+    }
+
+    .today-time.pending {
+      color: #9aabc0;
+      font-weight: 700
+    }
+
     .app-empty {
       color: #8290a2;
       text-align: center;
@@ -1923,6 +1934,13 @@
       color: #a9343c
     }
 
+    .participant-id-caption {
+      display: block;
+      margin-top: 3px;
+      color: #78889d;
+      font-size: 10px
+    }
+
     .participant-filter-grid,
     .participant-form-grid {
       display: grid;
@@ -1971,7 +1989,8 @@
     }
 
     .participant-row-actions {
-      flex-wrap: nowrap
+      flex-wrap: wrap;
+      min-width: 290px
     }
 
     .master-button {
@@ -2050,19 +2069,261 @@
       font-size: 10px
     }
 
-    .participant-id-caption {
-      display: block;
-      margin-top: 3px;
-      color: #78889d;
-      font-size: 10px
-    }
-
     .alias-review-table {
       min-width: 820px
     }
 
     .alias-add-row input {
       flex: 1
+    }
+
+    .participant-summary-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px
+    }
+
+    .participant-summary-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 70px;
+      padding: 14px 18px;
+      border: 1px solid transparent;
+      border-radius: 11px
+    }
+
+    .participant-summary-card.active {
+      border-color: #c9e0ff;
+      background: linear-gradient(110deg, #e6f1ff, #dcecff);
+      color: #155fc0
+    }
+
+    .participant-summary-card.completed {
+      border-color: #c8efda;
+      background: linear-gradient(110deg, #e9fbf1, #def8eb);
+      color: #20824a
+    }
+
+    .participant-summary-card.inactive {
+      border-color: #f5dfc9;
+      background: linear-gradient(110deg, #fff5ec, #fff0e4);
+      color: #a45b20
+    }
+
+    .participant-summary-icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      place-items: center;
+      border-radius: 50%;
+      background: #ffffffb8;
+      font-size: 23px;
+      font-weight: 800
+    }
+
+    .participant-summary-card small,
+    .participant-summary-card strong {
+      display: block
+    }
+
+    .participant-summary-card small {
+      margin-bottom: 3px;
+      font-size: 12px;
+      font-weight: 700
+    }
+
+    .participant-summary-card strong {
+      color: #17314f;
+      font-size: 23px;
+      line-height: 1
+    }
+
+    .participant-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 12px
+    }
+
+    .participant-add-button {
+      min-height: 38px;
+      white-space: nowrap
+    }
+
+    .participant-search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: min(100%, 560px);
+      min-height: 38px;
+      padding: 0 12px;
+      border: 1px solid #d5deeb;
+      border-radius: 9px;
+      background: #fff;
+      color: #687b94
+    }
+
+    .participant-search-box span {
+      font-size: 22px;
+      line-height: 1
+    }
+
+    .participant-search-box input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #233a59;
+      font: inherit;
+      font-size: 12px
+    }
+
+    .participant-status-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px
+    }
+
+    .participant-filter-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 6px 11px;
+      border: 1px solid #d5deeb;
+      border-radius: 8px;
+      background: #fff;
+      color: #334860;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    .participant-filter-tab.active {
+      border-color: #176bc0;
+      background: #176bc0;
+      color: #fff
+    }
+
+    .participant-filter-tab small {
+      color: inherit;
+      opacity: .8;
+      font-size: 10px
+    }
+
+    .filter-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%
+    }
+
+    .active-dot {
+      background: #45cf6b
+    }
+
+    .completed-dot {
+      background: #9aa8b9
+    }
+
+    .inactive-dot {
+      background: #ffad37
+    }
+
+    .participant-table {
+      min-width: 1200px
+    }
+
+    .participant-table th {
+      background: #e8f1fc;
+      color: #1d3554;
+      white-space: normal
+    }
+
+    .participant-table td {
+      font-size: 11px
+    }
+
+    .participant-row-actions {
+      flex-wrap: nowrap;
+      min-width: 390px;
+      gap: 4px
+    }
+
+    .participant-row-actions .master-button {
+      padding: 6px 8px;
+      white-space: nowrap;
+      font-size: 10px
+    }
+
+    .master-button.action-detail {
+      background: #e5f1ff;
+      color: #176bc0
+    }
+
+    .master-button.action-edit {
+      background: #fff1dc;
+      color: #a8600b
+    }
+
+    .master-button.action-alias {
+      background: #eee8ff;
+      color: #6845b3
+    }
+
+    .participant-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px
+    }
+
+    .participant-pagination p {
+      margin: 0;
+      color: #53677f;
+      font-size: 11px
+    }
+
+    .participant-page-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px
+    }
+
+    .participant-page-controls button,
+    .participant-page-controls span {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border: 1px solid #d5deeb;
+      border-radius: 7px;
+      background: #fff;
+      color: #304968;
+      font: inherit;
+      font-weight: 700
+    }
+
+    .participant-page-controls button {
+      cursor: pointer
+    }
+
+    .participant-page-controls button:disabled {
+      opacity: .45;
+      cursor: not-allowed
+    }
+
+    .participant-page-controls span {
+      border-color: #176bc0;
+      background: #176bc0;
+      color: #fff
     }
 
     .app-rules {
@@ -2099,6 +2360,35 @@
     }
 
     @media(max-width:760px) {
+      .participant-summary-cards {
+        gap: 8px
+      }
+
+      .participant-summary-card {
+        gap: 8px;
+        padding: 11px
+      }
+
+      .participant-summary-icon {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+        font-size: 19px
+      }
+
+      .participant-toolbar {
+        align-items: stretch;
+        flex-direction: column
+      }
+
+      .participant-search-box {
+        width: 100%
+      }
+
+      .participant-row-actions {
+        min-width: 390px
+      }
+
       .app-sidebar {
         width: 178px;
         flex-basis: 178px;
@@ -2142,6 +2432,25 @@
     }
 
     @media(max-width:480px) {
+      .participant-summary-cards {
+        grid-template-columns: 1fr
+      }
+
+      .participant-status-filters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px
+      }
+
+      .participant-filter-tab {
+        flex: 0 0 auto
+      }
+
+      .participant-pagination {
+        align-items: flex-start;
+        flex-direction: column
+      }
+
       .app-sidebar {
         width: 58px;
         flex-basis: 58px;
@@ -2300,19 +2609,75 @@
       }
 
       .participant-row-actions {
-        flex-wrap: wrap
+        min-width: 0
+      }
+
+      #dashboardView .app-panel-heading {
+        align-items: flex-start
+      }
+
+      #dashboardView .app-table-wrap {
+        border-radius: 10px
+      }
+
+      #dashboardView .app-table {
+        table-layout: fixed
+      }
+
+      #dashboardView .app-table th,
+      #dashboardView .app-table td {
+        padding: 9px 7px
+      }
+
+      #dashboardView .app-table th {
+        font-size: 9px;
+        white-space: normal
+      }
+
+      #dashboardView .app-table th:nth-child(1) {
+        width: 42%
+      }
+
+      #dashboardView .app-table th:nth-child(2),
+      #dashboardView .app-table th:nth-child(3) {
+        width: 22%
+      }
+
+      #dashboardView .app-table th:nth-child(4) {
+        width: 14%
+      }
+
+      #dashboardView .today-person {
+        gap: 5px
+      }
+
+      #dashboardView .today-indicator {
+        width: 24px;
+        height: 24px;
+        flex-basis: 24px;
+        font-size: 12px
+      }
+
+      #dashboardView .today-person strong {
+        font-size: 10px
+      }
+
+      #dashboardView .today-person small {
+        font-size: 8px
+      }
+
+      #dashboardView .today-time {
+        font-size: 10px
       }
     }
 
     @media(max-width:480px) {
+      .participant-filter-grid,
       .participant-form-grid,
       .participant-profile-grid {
         grid-template-columns: 1fr
       }
 
-      .participant-filter-grid {
-        grid-template-columns: 1fr
-      }
     }
   </style>
 </head>
@@ -2328,7 +2693,7 @@
         <button class="active" type="button" data-view="dashboardView" aria-label="Dashboard" title="Dashboard">▦ <span class="nav-label">Dashboard</span></button>
         <button type="button" data-view="reportView" aria-label="Laporan" title="Laporan">▤ <span class="nav-label">Laporan</span></button>
         <button type="button" data-view="monitorView" aria-label="Monitoring" title="Monitoring">◉ <span class="nav-label">Monitoring</span></button>
-        <button type="button" data-view="participantsView" aria-label="Master Peserta" title="Master Peserta">♙ <span class="nav-label">Master Peserta</span></button>
+        <button type="button" data-view="participantsView" aria-label="Data Peserta" title="Data Peserta">♙ <span class="nav-label">Data Peserta</span></button>
       </nav>
     </aside>
     <div class="app-content" id="appContent">
@@ -2373,82 +2738,6 @@
             <table class="app-table">
               <thead><tr><th>Peserta</th><th>Check-in (WITA)</th><th>Check-out (WITA)</th><th>Keterangan</th></tr></thead>
               <tbody id="todayRows"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section class="app-view" id="participantsView">
-        <div class="app-panel">
-          <div class="app-panel-heading">
-            <div>
-              <h2>Master Data Peserta Magang</h2>
-              <p>Identitas utama dan status peserta tersimpan di Google Spreadsheet.</p>
-            </div>
-            <div class="participant-actions">
-              <button class="master-button" id="refreshMasterDataBtn" type="button" hidden>↻ Perbarui</button>
-              <button class="master-button" id="masterLogoutBtn" type="button" hidden>Keluar Admin</button>
-              <button class="master-button primary" id="addParticipantBtn" type="button" hidden>＋ Tambah Peserta Magang</button>
-            </div>
-          </div>
-          <div class="master-notice" id="masterNotice" role="status"></div>
-          <div id="publicParticipantView">
-            <div class="app-panel-heading">
-              <div>
-                <h3>Daftar Peserta Aktif</h3>
-                <p>Data identitas pendidikan ditampilkan tanpa informasi kontak pribadi.</p>
-              </div>
-              <button class="master-button" id="refreshPublicParticipantsBtn" type="button">↻ Perbarui Daftar</button>
-            </div>
-            <div class="app-table-wrap">
-              <table class="app-table">
-                <thead><tr><th>ID Peserta</th><th>Nama Lengkap</th><th>Universitas / Kampus</th><th>Fakultas</th><th>Jurusan</th><th>Program Studi</th><th>Status</th></tr></thead>
-                <tbody id="publicParticipantRows"></tbody>
-              </table>
-            </div>
-          </div>
-          <div id="masterAccessPanel">
-            <button class="master-button primary" id="adminSignInTrigger" type="button">Kelola Master Data</button>
-            <div id="googleSignInButton" class="google-signin-container" hidden></div>
-          </div>
-          <div id="participantManagement" hidden>
-            <div class="participant-filter-grid" aria-label="Filter peserta">
-              <input id="participantSearch" type="search" placeholder="Cari nama, ID, NIM, atau kontak..." aria-label="Cari peserta">
-              <select id="participantUniversity" aria-label="Filter universitas"><option value="">Semua Universitas</option></select>
-              <select id="participantFaculty" aria-label="Filter fakultas"><option value="">Semua Fakultas</option></select>
-              <select id="participantDepartment" aria-label="Filter jurusan"><option value="">Semua Jurusan</option></select>
-              <select id="participantProgram" aria-label="Filter program studi"><option value="">Semua Program Studi</option></select>
-              <select id="participantStatus" aria-label="Filter status magang">
-                <option value="">Semua Peserta</option><option value="Aktif">Peserta Aktif</option>
-                <option value="Selesai Magang">Peserta Selesai Magang</option><option value="Nonaktif">Peserta Nonaktif</option>
-              </select>
-              <select id="participantMonth" aria-label="Filter bulan mulai magang">
-                <option value="">Semua Bulan Mulai</option>
-                <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
-                <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
-                <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
-                <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
-              </select>
-              <select id="participantYear" aria-label="Filter tahun mulai magang"><option value="">Semua Tahun Mulai</option></select>
-            </div>
-            <div class="app-table-wrap">
-              <table class="app-table">
-                <thead><tr><th>No.</th><th>Nama Lengkap Peserta</th><th>NIM / NIS</th><th>Fakultas</th><th>Jurusan</th><th>Program Studi</th><th>Universitas / Kampus</th><th>Mulai Magang</th><th>Selesai Magang</th><th>Status Magang</th><th>Aksi</th></tr></thead>
-                <tbody id="participantRows"></tbody>
-              </table>
-            </div>
-            <p id="participantCount" class="app-panel-heading"></p>
-          </div>
-        </div>
-        <div class="app-panel" id="aliasReviewPanel" hidden>
-          <div class="app-panel-heading">
-            <div><h2>Verifikasi Variasi Nama</h2><p>Setiap baris presensi lama atau nama baru ditautkan satu per satu agar peserta berbeda tidak tercampur.</p></div>
-            <span class="app-status warning" id="pendingAliasCount">0 menunggu</span>
-          </div>
-          <div class="app-table-wrap">
-            <table class="app-table alias-review-table">
-              <thead><tr><th>Nama yang dikirim</th><th>Tanggal</th><th>Jurusan pada presensi</th><th>Verifikasi sebagai peserta</th><th>Aksi</th></tr></thead>
-              <tbody id="pendingAliasRows"></tbody>
             </table>
           </div>
         </div>
@@ -2587,6 +2876,157 @@
           </div>
         </div>
       </section>
+
+      <section class="app-view" id="participantsView">
+        <div class="participant-summary-cards" aria-label="Ringkasan status peserta">
+          <article class="participant-summary-card active">
+            <span class="participant-summary-icon" aria-hidden="true">♟</span>
+            <div><small>Peserta Aktif</small><strong id="activeParticipantCount">0</strong></div>
+          </article>
+          <article class="participant-summary-card completed">
+            <span class="participant-summary-icon" aria-hidden="true">✓</span>
+            <div><small>Selesai Magang</small><strong id="completedParticipantCount">0</strong></div>
+          </article>
+          <article class="participant-summary-card inactive">
+            <span class="participant-summary-icon" aria-hidden="true">Ⅱ</span>
+            <div><small>Nonaktif</small><strong id="inactiveParticipantCount">0</strong></div>
+          </article>
+        </div>
+        <div class="app-panel">
+          <div class="app-panel-heading">
+            <div>
+              <h2>Data Peserta Magang</h2>
+              <p>Kelola data peserta magang BLSDM KOMDIGI MANADO.</p>
+            </div>
+            <div class="participant-actions">
+              <button class="master-button" id="refreshMasterDataBtn" type="button" hidden>↻ Perbarui</button>
+              <button class="master-button" id="masterLogoutBtn" type="button" hidden>Keluar Admin</button>
+            </div>
+          </div>
+          <div class="master-notice" id="masterNotice" role="status"></div>
+          <div id="masterAccessPanel">
+            <p>Akses pengelolaan menggunakan akun Google admin yang diizinkan. Tidak ada PIN atau kode tambahan.</p>
+            <button class="master-button primary" id="adminSignInTrigger" type="button">Lanjutkan dengan Google Admin</button>
+            <div id="googleSignInButton" class="google-signin-container" hidden></div>
+          </div>
+          <div id="participantManagement" hidden>
+            <div class="participant-toolbar">
+              <button class="master-button primary participant-add-button" id="addParticipantBtn" type="button" hidden>＋ Tambah Peserta Magang</button>
+              <label class="participant-search-box">
+                <span aria-hidden="true">⌕</span>
+                <input id="participantSearch" type="search" placeholder="Cari nama, NIM, jurusan, prodi atau universitas..." aria-label="Cari peserta">
+              </label>
+            </div>
+            <div class="participant-status-filters" role="group" aria-label="Filter status peserta">
+              <button class="participant-filter-tab active" type="button" data-participant-status="" aria-pressed="true"><span>▦</span> Semua Peserta <small id="allParticipantFilterCount">0</small></button>
+              <button class="participant-filter-tab" type="button" data-participant-status="Aktif" aria-pressed="false"><span class="filter-dot active-dot"></span> Peserta Aktif <small id="activeParticipantFilterCount">0</small></button>
+              <button class="participant-filter-tab" type="button" data-participant-status="Selesai Magang" aria-pressed="false"><span class="filter-dot completed-dot"></span> Peserta Selesai Magang <small id="completedParticipantFilterCount">0</small></button>
+              <button class="participant-filter-tab" type="button" data-participant-status="Nonaktif" aria-pressed="false"><span class="filter-dot inactive-dot"></span> Peserta Nonaktif <small id="inactiveParticipantFilterCount">0</small></button>
+            </div>
+            <div class="app-table-wrap">
+              <table class="app-table participant-table">
+                <thead><tr><th>No.</th><th>Nama Lengkap Peserta</th><th>NIM / NIS</th><th>Fakultas</th><th>Jurusan</th><th>Program Studi</th><th>Universitas / Kampus</th><th>Tanggal Mulai Magang</th><th>Tanggal Selesai Magang</th><th>Status Magang</th><th>Aksi</th></tr></thead>
+                <tbody id="participantRows"></tbody>
+              </table>
+            </div>
+            <div class="participant-pagination">
+              <p id="participantCount">Menampilkan 0 data</p>
+              <div class="participant-page-controls" aria-label="Navigasi halaman peserta">
+                <button id="participantPrevBtn" type="button" aria-label="Halaman sebelumnya">‹</button>
+                <span id="participantCurrentPage">1</span>
+                <button id="participantNextBtn" type="button" aria-label="Halaman berikutnya">›</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app-panel" id="aliasReviewPanel" hidden>
+          <div class="app-panel-heading">
+            <div><h2>Verifikasi Nama Belum Dikenali</h2><p>Nama yang belum dikenali atau memiliki lebih dari satu kemungkinan harus diverifikasi sebelum ditautkan.</p></div>
+            <span class="app-status warning" id="pendingAliasCount">0 menunggu</span>
+          </div>
+          <div class="app-table-wrap">
+            <table class="app-table alias-review-table">
+              <thead><tr><th>Nama pada presensi</th><th>Tanggal</th><th>Jurusan</th><th>Peserta tujuan</th><th>Aksi</th></tr></thead>
+              <tbody id="pendingAliasRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="participantFormModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="participantFormTitle">
+    <div class="modal-content app-detail-modal master-modal">
+      <button class="master-button" type="button" data-close-modal="participantFormModal">Tutup</button>
+      <div style="clear:both;padding-top:10px">
+        <h2 id="participantFormTitle">Tambah Peserta Baru</h2>
+        <p>Nomor peserta dibuat otomatis dan permanen oleh sistem.</p>
+        <form id="participantForm">
+          <input type="hidden" name="participantId" id="participantIdInput">
+          <div class="participant-form-grid">
+            <label>Nama Lengkap Peserta Magang<input name="fullName" required maxlength="150"></label>
+            <label>NIM / NIS (opsional)<input name="nim" maxlength="60"></label>
+            <label>Fakultas<input name="faculty" maxlength="120"></label>
+            <label>Jurusan<input name="department" maxlength="120"></label>
+            <label>Program Studi<input name="studyProgram" maxlength="120"></label>
+            <label>Universitas / Kampus<input name="university" maxlength="160"></label>
+            <label>Nomor Telepon (opsional)<input name="phone" type="tel" maxlength="40"></label>
+            <label>Email (opsional)<input name="email" type="email" maxlength="160"></label>
+            <label>Tanggal Mulai Magang<input name="internshipStart" type="date"></label>
+            <label>Tanggal Selesai Magang<input name="internshipEnd" type="date"></label>
+            <label>Status Magang<select name="internshipStatus" required><option value="Aktif">Aktif</option><option value="Selesai Magang">Selesai Magang</option></select></label>
+          </div>
+          <div class="master-notice" id="participantFormError" role="alert"></div>
+          <div class="participant-actions" style="justify-content:flex-end">
+            <button class="master-button" type="button" data-close-modal="participantFormModal">Batal</button>
+            <button class="master-button primary" type="submit">Simpan Peserta</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="participantDetailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="participantDetailTitle">
+    <div class="modal-content app-detail-modal master-modal">
+      <button class="master-button" type="button" data-close-modal="participantDetailModal">Tutup</button>
+      <div style="clear:both;padding-top:10px">
+        <h2 id="participantDetailTitle">Detail Peserta</h2>
+        <div id="participantDetailContent"></div>
+        <h3>Riwayat Presensi</h3>
+        <div class="master-notice" id="participantHistoryNotice" role="status">Memuat riwayat presensi...</div>
+        <div class="app-table-wrap">
+          <table class="app-table">
+            <thead><tr><th>Tanggal</th><th>Nama saat Presensi</th><th>Status</th><th>Jenis Absensi</th><th>Check-in</th><th>Check-out</th><th>Jurusan</th><th>Alasan</th></tr></thead>
+            <tbody id="participantHistoryRows"></tbody>
+          </table>
+        </div>
+        <div class="participant-actions">
+          <button class="master-button" id="detailManageAliasesBtn" type="button">Kelola Alias Nama</button>
+          <button class="master-button primary" id="detailEditParticipantBtn" type="button">Edit Peserta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="aliasManageModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="aliasManageTitle">
+    <div class="modal-content app-detail-modal master-modal">
+      <button class="master-button" type="button" data-close-modal="aliasManageModal">Tutup</button>
+      <div style="clear:both;padding-top:10px">
+        <h2 id="aliasManageTitle">Kelola Alias Nama</h2>
+        <p>Nama utama dan alias dinormalisasi dengan mengabaikan kapitalisasi dan spasi berlebih. Pencocokan tetap harus tepat.</p>
+        <div class="alias-add-row">
+          <input id="aliasNameInput" type="text" maxlength="150" placeholder="Masukkan variasi nama">
+          <button class="master-button primary" id="addAliasBtn" type="button">Tambah Alias</button>
+          <button class="master-button" id="cancelAliasEditBtn" type="button" hidden>Batal Edit</button>
+        </div>
+        <div class="master-notice" id="aliasManageNotice" role="status"></div>
+        <div class="app-table-wrap">
+          <table class="app-table">
+            <thead><tr><th>Alias Terverifikasi</th><th>Tanggal Ditambahkan</th><th>Aksi</th></tr></thead>
+            <tbody id="participantAliasRows"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2778,72 +3218,6 @@
     </section>
   </main>
 
-  <div id="participantFormModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="participantFormTitle">
-    <div class="modal-content app-detail-modal master-modal">
-      <button class="master-button" type="button" data-close-modal="participantFormModal">Tutup</button>
-      <div style="clear:both;padding-top:10px">
-        <h2 id="participantFormTitle">Tambah Peserta Baru</h2>
-        <p>ID peserta dibuat otomatis dan permanen; perubahan identitas tidak mengubah riwayat presensi.</p>
-        <form id="participantForm">
-          <div class="participant-form-grid">
-            <label>ID Peserta<input name="participantId" id="participantIdInput" maxlength="40" autocomplete="off" readonly placeholder="Dibuat otomatis saat disimpan"></label>
-            <label>Nama Lengkap<input name="fullName" required maxlength="150"></label>
-            <label>NIM / NIS (opsional)<input name="nim" maxlength="60"></label>
-            <label>Fakultas<input name="faculty" maxlength="120"></label>
-            <label>Jurusan<input name="department" maxlength="120"></label>
-            <label>Program Studi<input name="studyProgram" maxlength="120"></label>
-            <label>Universitas / Kampus<input name="university" maxlength="160"></label>
-            <label>Nomor Telepon (opsional)<input name="phone" type="tel" maxlength="40"></label>
-            <label>Email (opsional)<input name="email" type="email" maxlength="160"></label>
-            <label>Tanggal Mulai Magang<input name="internshipStart" type="date"></label>
-            <label>Tanggal Selesai Magang<input name="internshipEnd" type="date"></label>
-            <label>Status Magang<select name="internshipStatus" required><option>Aktif</option><option>Selesai Magang</option><option>Nonaktif</option></select></label>
-          </div>
-          <div class="master-notice" id="participantFormError" role="alert"></div>
-          <div class="participant-actions" style="justify-content:flex-end">
-            <button class="master-button" type="button" data-close-modal="participantFormModal">Batal</button>
-            <button class="master-button primary" type="submit">Simpan Peserta</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <div id="participantDetailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="participantDetailTitle">
-    <div class="modal-content app-detail-modal master-modal">
-      <button class="master-button" type="button" data-close-modal="participantDetailModal">Tutup</button>
-      <div style="clear:both;padding-top:10px">
-        <h2 id="participantDetailTitle">Detail Peserta</h2>
-        <div id="participantDetailContent"></div>
-        <div class="participant-actions">
-          <button class="master-button" id="detailManageAliasesBtn" type="button">Kelola Alias Nama</button>
-          <button class="master-button primary" id="detailEditParticipantBtn" type="button">Edit Peserta</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="aliasManageModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="aliasManageTitle">
-    <div class="modal-content app-detail-modal master-modal">
-      <button class="master-button" type="button" data-close-modal="aliasManageModal">Tutup</button>
-      <div style="clear:both;padding-top:10px">
-        <h2 id="aliasManageTitle">Kelola Alias Nama</h2>
-        <p>Alias aktif digunakan untuk presensi berikutnya. Permintaan lama diverifikasi per baris di tabel utama.</p>
-        <div class="alias-add-row">
-          <input id="aliasNameInput" type="text" maxlength="150" placeholder="Masukkan variasi nama">
-          <button class="master-button primary" id="addAliasBtn" type="button">Tambah Alias</button>
-          <button class="master-button" id="cancelAliasEditBtn" type="button" hidden>Batal Edit</button>
-        </div>
-        <div class="master-notice" id="aliasManageNotice" role="status"></div>
-        <div class="app-table-wrap">
-          <table class="app-table">
-            <thead><tr><th>Alias Terverifikasi</th><th>Tanggal Ditambahkan</th><th>Aksi</th></tr></thead>
-            <tbody id="participantAliasRows"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <div id="modal" class="modal">
     <div class="modal-content">
@@ -2885,7 +3259,8 @@
     let currentTrendDays = 30;
     let participantData = [];
     let participantAliases = [];
-    let publicParticipantData = [];
+    let participantStatusFilter = '';
+    let participantCurrentPage = 1;
     let adminIdToken = '';
     let googleSignInReady = false;
     let googleSignInPromise = null;
@@ -2895,6 +3270,7 @@
       'fullName', 'nim', 'faculty', 'department', 'studyProgram', 'university',
       'phone', 'email', 'internshipStart', 'internshipEnd', 'internshipStatus'
     ];
+    const PARTICIPANTS_PAGE_SIZE = 5;
     const ARRIVAL_CUTOFF_MINUTES = 8 * 60 + 30;
 
     async function getRecords() {
@@ -2941,8 +3317,28 @@
       const participants = new Map((identityMap.participants || []).map(person =>
         [String(person.participantId), person]
       ));
+      const aliases = identityMap.aliases || [];
+      const participantNameMap = new Map();
+      participants.forEach(person => {
+        const normalized = attendanceNameKey(person.fullName);
+        if (normalized) participantNameMap.set(normalized, person);
+      });
+      const aliasNameMap = new Map();
+      aliases.forEach(alias => {
+        const participantId = String(alias.participantId || '');
+        if (!participantId) return;
+        const normalized = attendanceNameKey(alias.normalizedName || alias.aliasName);
+        if (normalized) aliasNameMap.set(normalized, participantId);
+      });
       return records.map((record, index) => {
-        const participantId = String(record.participantId || '');
+        let participantId = String(record.participantId || '');
+        const recordNameKey = attendanceNameKey(record.name);
+        const aliasParticipantId = aliasNameMap.get(recordNameKey);
+        if (!participantId && aliasParticipantId) participantId = aliasParticipantId;
+        if (!participantId && recordNameKey) {
+          const matchedParticipant = participantNameMap.get(recordNameKey);
+          if (matchedParticipant) participantId = String(matchedParticipant.participantId || '');
+        }
         const participant = participantId ? participants.get(participantId) : null;
         return {
           ...record,
@@ -2950,328 +3346,11 @@
           department: participant && participant.department ? participant.department : record.department,
           _groupKey: participantId
             ? `id:${participantId}`
-            : `unlinked:${record._row || record.id || index}`
+            : recordNameKey
+              ? `unlinked:name:${recordNameKey}`
+              : `unlinked:${record._row || record.id || index}`
         };
       });
-    }
-
-    async function masterDataRequest(action, values = {}) {
-      const payload = { ...values, action, idToken: values.idToken || adminIdToken };
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const result = await response.json();
-      if (!response.ok || !result.ok) throw new Error(result.message || 'Permintaan master peserta gagal.');
-      return result;
-    }
-
-    function loadGoogleIdentityLibrary() {
-      if (window.google && window.google.accounts && window.google.accounts.id) {
-        return Promise.resolve();
-      }
-      return new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = 'https://accounts.google.com/gsi/client';
-        script.async = true;
-        script.defer = true;
-        script.onload = resolve;
-        script.onerror = () => reject(new Error('Layanan login Google tidak dapat dimuat. Periksa koneksi internet.'));
-        document.head.appendChild(script);
-      });
-    }
-
-    async function setupGoogleSignIn() {
-      const signInButton = document.getElementById('googleSignInButton');
-      const signInTrigger = document.getElementById('adminSignInTrigger');
-      if (googleSignInReady) {
-        signInButton.hidden = false;
-        signInTrigger.hidden = true;
-        return;
-      }
-      if (googleSignInPromise) return googleSignInPromise;
-      googleSignInPromise = (async () => {
-        const response = await fetch(`${API_URL}?action=googleAuthConfig`);
-        const config = await response.json();
-        if (!response.ok || !config.ok || !config.clientId) {
-          throw new Error(config.message || 'Konfigurasi login Google tidak tersedia.');
-        }
-        await loadGoogleIdentityLibrary();
-        window.google.accounts.id.initialize({
-          client_id: config.clientId,
-          callback: handleGoogleCredential,
-          auto_select: false
-        });
-        signInButton.innerHTML = '';
-        window.google.accounts.id.renderButton(signInButton, {
-          theme: 'outline',
-          size: 'large',
-          text: 'signin_with',
-          shape: 'rectangular',
-          locale: 'id'
-        });
-        signInButton.hidden = false;
-        signInTrigger.hidden = true;
-        googleSignInReady = true;
-      })();
-      try {
-        await googleSignInPromise;
-      } catch (error) {
-        googleSignInPromise = null;
-        signInButton.hidden = true;
-        signInTrigger.hidden = false;
-        throw error;
-      }
-    }
-
-    async function handleGoogleCredential(response) {
-      if (!response || !response.credential) {
-        showMasterNotice('masterNotice', 'Google tidak mengirim token identitas. Coba masuk kembali.', true);
-        return;
-      }
-      try {
-        const login = await masterDataRequest('adminLogin', { idToken: response.credential });
-        adminIdToken = response.credential;
-        await loadMasterData();
-        showMasterNotice('masterNotice', `Akses admin aktif untuk ${login.email}.`);
-      } catch (error) {
-        adminIdToken = '';
-        showMasterNotice('masterNotice', error.message, true);
-      }
-    }
-
-    function showMasterNotice(id, message, isError = false) {
-      const notice = document.getElementById(id);
-      notice.textContent = message;
-      notice.classList.toggle('error', isError);
-      notice.classList.add('visible');
-    }
-
-    function hideMasterNotice(id) {
-      const notice = document.getElementById(id);
-      notice.textContent = '';
-      notice.classList.remove('visible', 'error');
-    }
-
-    function masterDate(value) {
-      const date = String(value || '').slice(0, 10);
-      return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '-';
-    }
-
-    async function loadMasterData() {
-      const result = await masterDataRequest('getMasterData');
-      participantData = result.participants || [];
-      participantAliases = result.aliases || [];
-      document.getElementById('participantManagement').hidden = false;
-      document.getElementById('aliasReviewPanel').hidden = false;
-      document.getElementById('publicParticipantView').hidden = true;
-      document.getElementById('masterAccessPanel').hidden = true;
-      document.getElementById('addParticipantBtn').hidden = false;
-      document.getElementById('masterLogoutBtn').hidden = false;
-      document.getElementById('refreshMasterDataBtn').hidden = false;
-      populateParticipantFilters();
-      renderParticipantRows();
-      renderPendingAliases();
-    }
-
-    async function loadPublicParticipants() {
-      const response = await fetch(`${API_URL}?action=activeParticipants`);
-      const result = await response.json();
-      if (!response.ok || !result.ok) {
-        throw new Error(result.message || 'Daftar peserta aktif tidak dapat dimuat.');
-      }
-      publicParticipantData = result.participants || [];
-      document.getElementById('publicParticipantRows').innerHTML = publicParticipantData.length
-        ? publicParticipantData.map(person => `
-          <tr>
-            <td><strong>${esc(person.participantId)}</strong></td>
-            <td>${esc(person.fullName)}</td>
-            <td>${esc(person.university || '-')}</td>
-            <td>${esc(person.faculty || '-')}</td>
-            <td>${esc(person.department || '-')}</td>
-            <td>${esc(person.studyProgram || '-')}</td>
-            <td><span class="app-status">Aktif</span></td>
-          </tr>`).join('')
-        : '<tr><td class="app-empty" colspan="7">Belum ada peserta aktif pada Master Peserta.</td></tr>';
-      document.getElementById('publicParticipantView').hidden = false;
-      document.getElementById('participantManagement').hidden = true;
-      document.getElementById('aliasReviewPanel').hidden = true;
-      document.getElementById('masterAccessPanel').hidden = false;
-      hideMasterNotice('masterNotice');
-    }
-
-    function fillParticipantFilter(id, title, values) {
-      const select = document.getElementById(id);
-      const previous = select.value;
-      const uniqueValues = Array.from(new Set(values.map(value => String(value || '').trim()).filter(Boolean)))
-        .sort((a, b) => a.localeCompare(b, 'id'));
-      select.innerHTML = `<option value="">${title}</option>` + uniqueValues.map(value =>
-        `<option value="${esc(value)}">${esc(value)}</option>`
-      ).join('');
-      select.value = uniqueValues.includes(previous) ? previous : '';
-    }
-
-    function populateParticipantFilters() {
-      fillParticipantFilter('participantUniversity', 'Semua Universitas', participantData.map(person => person.university));
-      fillParticipantFilter('participantFaculty', 'Semua Fakultas', participantData.map(person => person.faculty));
-      fillParticipantFilter('participantDepartment', 'Semua Jurusan', participantData.map(person => person.department));
-      fillParticipantFilter('participantProgram', 'Semua Program Studi', participantData.map(person => person.studyProgram));
-      const yearSelect = document.getElementById('participantYear');
-      const previousYear = yearSelect.value;
-      const years = Array.from(new Set(participantData.map(person =>
-        String(person.internshipStart || '').slice(0, 4)
-      ).filter(year => /^\d{4}$/.test(year)))).sort((a, b) => b.localeCompare(a));
-      yearSelect.innerHTML = '<option value="">Semua Tahun Mulai</option>' + years.map(year =>
-        `<option value="${esc(year)}">${esc(year)}</option>`
-      ).join('');
-      yearSelect.value = years.includes(previousYear) ? previousYear : '';
-    }
-
-    function filteredParticipants() {
-      const query = document.getElementById('participantSearch').value.trim().toLocaleLowerCase('id-ID');
-      const university = document.getElementById('participantUniversity').value;
-      const faculty = document.getElementById('participantFaculty').value;
-      const department = document.getElementById('participantDepartment').value;
-      const program = document.getElementById('participantProgram').value;
-      const status = document.getElementById('participantStatus').value;
-      const month = document.getElementById('participantMonth').value;
-      const year = document.getElementById('participantYear').value;
-      return participantData.filter(person => {
-        const searchable = [
-          person.participantId, person.fullName, person.nim, person.faculty, person.department,
-          person.studyProgram, person.university, person.phone, person.email
-        ].join(' ').toLocaleLowerCase('id-ID');
-        const start = String(person.internshipStart || '');
-        return (!query || searchable.includes(query)) &&
-          (!university || person.university === university) &&
-          (!faculty || person.faculty === faculty) &&
-          (!department || person.department === department) &&
-          (!program || person.studyProgram === program) &&
-          (!status || person.internshipStatus === status) &&
-          (!month || start.slice(5, 7) === month) &&
-          (!year || start.slice(0, 4) === year);
-      }).sort((a, b) => String(a.fullName || '').localeCompare(String(b.fullName || ''), 'id'));
-    }
-
-    function renderParticipantRows() {
-      const people = filteredParticipants();
-      document.getElementById('participantCount').textContent =
-        `Menampilkan ${people.length} dari ${participantData.length} peserta. Filter bulan/tahun memakai tanggal mulai magang.`;
-      document.getElementById('participantRows').innerHTML = people.length ? people.map((person, index) => `
-        <tr>
-          <td>${index + 1}</td>
-          <td><strong>${esc(person.fullName)}</strong><small class="participant-id-caption">ID ${esc(person.participantId)}</small></td>
-          <td>${esc(person.nim || '-')}</td>
-          <td>${esc(person.faculty || '-')}</td>
-          <td>${esc(person.department || '-')}</td>
-          <td>${esc(person.studyProgram || '-')}</td>
-          <td>${esc(person.university || '-')}</td>
-          <td>${esc(masterDate(person.internshipStart))}</td>
-          <td>${esc(masterDate(person.internshipEnd))}</td>
-          <td><span class="app-status ${person.internshipStatus === 'Aktif' ? '' : 'warning'}">${esc(person.internshipStatus || 'Tidak diketahui')}</span></td>
-          <td><div class="participant-row-actions">
-            <button class="master-button" type="button" data-participant-action="detail" data-participant-id="${esc(person.participantId)}">Detail</button>
-            <button class="master-button" type="button" data-participant-action="edit" data-participant-id="${esc(person.participantId)}">Edit</button>
-            <button class="master-button" type="button" data-participant-action="aliases" data-participant-id="${esc(person.participantId)}">Kelola Alias</button>
-            ${person.internshipStatus === 'Aktif' ? `<button class="master-button danger" type="button" data-participant-action="deactivate" data-participant-id="${esc(person.participantId)}">Nonaktifkan</button>` : ''}
-            <button class="master-button danger" type="button" data-participant-action="delete" data-participant-id="${esc(person.participantId)}">Hapus</button>
-          </div></td>
-        </tr>`).join('') : '<tr><td class="app-empty" colspan="11">Tidak ada peserta yang cocok dengan filter.</td></tr>';
-    }
-
-    function activeParticipantOptions(selectedId = '') {
-      return participantData.filter(person => person.internshipStatus === 'Aktif').map(person =>
-        `<option value="${esc(person.participantId)}" ${String(person.participantId) === String(selectedId) ? 'selected' : ''}>${esc(person.participantId)} — ${esc(person.fullName)}${person.nim ? ` (${esc(person.nim)})` : ''}</option>`
-      ).join('');
-    }
-
-    function renderPendingAliases() {
-      const pending = participantAliases.filter(alias => alias.status === 'PENDING');
-      document.getElementById('pendingAliasCount').textContent = `${pending.length} menunggu`;
-      document.getElementById('pendingAliasRows').innerHTML = pending.length ? pending.map(alias => `
-        <tr data-pending-alias-id="${esc(alias.aliasId)}">
-          <td><strong>${esc(alias.aliasName)}</strong><small class="participant-id-caption">Presensi ${esc(alias.attendanceId || '-')}</small></td>
-          <td>${esc(masterDate(alias.submittedDate))}</td>
-          <td>${esc(alias.department || '-')}</td>
-          <td><select aria-label="Pilih peserta untuk alias ${esc(alias.aliasName)}"><option value="">Pilih ID dan nama...</option>${activeParticipantOptions()}</select></td>
-          <td><div class="participant-row-actions">
-            <button class="master-button primary" type="button" data-alias-action="verify" data-alias-id="${esc(alias.aliasId)}">Verifikasi</button>
-            <button class="master-button danger" type="button" data-alias-action="reject" data-alias-id="${esc(alias.aliasId)}">Tolak</button>
-          </div></td>
-        </tr>`).join('') : '<tr><td class="app-empty" colspan="5">Tidak ada variasi nama yang menunggu verifikasi.</td></tr>';
-    }
-
-    function participantById(participantId) {
-      return participantData.find(person => String(person.participantId) === String(participantId));
-    }
-
-    function openParticipantForm(person) {
-      const form = document.getElementById('participantForm');
-      form.reset();
-      hideMasterNotice('participantFormError');
-      document.getElementById('participantFormTitle').textContent = person ? 'Edit Data Peserta' : 'Tambah Peserta Baru';
-      const idInput = document.getElementById('participantIdInput');
-      idInput.readOnly = true;
-      idInput.value = person ? person.participantId : '';
-      PARTICIPANT_FORM_FIELDS.forEach(field => {
-        const input = form.elements.namedItem(field);
-        const value = person ? String(person[field] || '') : '';
-        input.value = ['internshipStart', 'internshipEnd'].includes(field) ? value.slice(0, 10) : value;
-      });
-      if (!person) form.elements.namedItem('internshipStatus').value = 'Aktif';
-      document.getElementById('participantFormModal').classList.add('open');
-    }
-
-    function openParticipantDetails(person) {
-      selectedMasterParticipantId = String(person.participantId);
-      document.getElementById('participantDetailTitle').textContent = person.fullName;
-      const fields = [
-        ['ID Peserta', 'participantId'], ['NIM / NIS', 'nim'], ['Fakultas', 'faculty'],
-        ['Jurusan', 'department'], ['Program Studi', 'studyProgram'], ['Universitas / Kampus', 'university'],
-        ['Nomor Telepon', 'phone'], ['Email', 'email'], ['Tanggal Mulai', 'internshipStart'],
-        ['Tanggal Selesai', 'internshipEnd'], ['Status Magang', 'internshipStatus']
-      ];
-      document.getElementById('participantDetailContent').innerHTML =
-        `<div class="participant-profile-grid">${fields.map(([label, key]) => `
-          <div class="participant-profile-item"><small>${label}</small><strong>${esc(person[key] || '-')}</strong></div>
-        `).join('')}</div>`;
-      document.getElementById('participantDetailModal').classList.add('open');
-    }
-
-    function openAliasManager(participantId) {
-      const person = participantById(participantId);
-      if (!person) return;
-      selectedMasterParticipantId = person.participantId;
-      document.getElementById('aliasManageTitle').textContent = `Alias Nama — ${person.fullName}`;
-      resetAliasEdit();
-      document.getElementById('aliasNameInput').disabled = person.internshipStatus !== 'Aktif';
-      document.getElementById('addAliasBtn').disabled = person.internshipStatus !== 'Aktif';
-      hideMasterNotice('aliasManageNotice');
-      renderParticipantAliases();
-      document.getElementById('aliasManageModal').classList.add('open');
-    }
-
-    function renderParticipantAliases() {
-      const person = participantById(selectedMasterParticipantId);
-      const aliases = participantAliases.filter(alias =>
-        alias.status === 'ACTIVE' &&
-        String(alias.participantId) === String(selectedMasterParticipantId)
-      );
-      document.getElementById('participantAliasRows').innerHTML = aliases.length ? aliases.map(alias => `
-        <tr><td>${esc(alias.aliasName)}</td><td>${esc(masterDate(alias.createdAt))}</td>
-        <td>
-          ${person && person.internshipStatus === 'Aktif' ? `<button class="master-button" type="button" data-edit-alias="${esc(alias.aliasId)}">Edit Alias</button>` : ''}
-          <button class="master-button danger" type="button" data-remove-alias="${esc(alias.aliasId)}">Hapus Alias</button>
-        </td></tr>
-      `).join('') : '<tr><td class="app-empty" colspan="3">Belum ada alias terverifikasi.</td></tr>';
-    }
-
-    function resetAliasEdit() {
-      selectedEditingAliasId = '';
-      document.getElementById('aliasNameInput').value = '';
-      document.getElementById('addAliasBtn').textContent = 'Tambah Alias';
-      document.getElementById('cancelAliasEditBtn').hidden = true;
     }
 
     function displayDate(record) {
@@ -3811,6 +3890,10 @@
       return formatTime(record.arrival || record.createdAt);
     }
 
+    function attendanceNameKey(name) {
+      return String(name || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('id-ID');
+    }
+
     function attendanceDays(records) {
       const days = new Map();
       records.forEach(record => {
@@ -3877,16 +3960,81 @@
         dateKey(record.date || record.dateLabel).slice(0, 7) === currentMonth
       );
       const todayDays = attendanceDays(monthRecords).filter(day => day.date === today);
-      const attendanceByPerson = new Map(todayDays.map(day => [day.identityKey, day]));
+      const attendanceByIdentity = new Map();
+      todayDays.forEach(day => {
+        const nameKey = attendanceNameKey(day.name);
+        let key = day.identityKey;
+        let existing = attendanceByIdentity.get(key);
+        if (!existing && nameKey) {
+          for (const [existingKey, candidate] of attendanceByIdentity.entries()) {
+            if (attendanceNameKey(candidate.name) === nameKey) {
+              key = existingKey;
+              existing = candidate;
+              break;
+            }
+          }
+        }
+        const current = attendanceByIdentity.get(key);
+        if (!current) {
+          attendanceByIdentity.set(key, { ...day });
+          return;
+        }
+
+        if (day.checkIn) {
+          const currentMinutes = current.checkIn && parseTimeMinutes(activityTime(current.checkIn));
+          const candidateMinutes = parseTimeMinutes(activityTime(day.checkIn));
+          if (!current.checkIn || (candidateMinutes != null &&
+              (currentMinutes == null || candidateMinutes < currentMinutes))) {
+            current.checkIn = day.checkIn;
+          }
+        }
+        if (day.checkOut) {
+          const currentMinutes = current.checkOut && parseTimeMinutes(activityTime(current.checkOut));
+          const candidateMinutes = parseTimeMinutes(activityTime(day.checkOut));
+          if (!current.checkOut || (candidateMinutes != null &&
+              (currentMinutes == null || candidateMinutes > currentMinutes))) {
+            current.checkOut = day.checkOut;
+          }
+        }
+        if (!current.excuse && day.excuse) current.excuse = day.excuse;
+        if (current.reason === '-' && day.reason !== '-') current.reason = day.reason;
+      });
       let checkedInCount = 0;
       let pendingCount = 0;
       let waitingForCheckoutCount = 0;
       document.getElementById('todayLabel').textContent = new Intl.DateTimeFormat('id-ID', {
         weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar'
       }).format(new Date(`${today}T12:00:00+08:00`));
-      const people = participantSummaries(monthRecords);
+      const peopleByIdentity = new Map();
+      participantSummaries(monthRecords).forEach(person => {
+        const nameKey = attendanceNameKey(person.name);
+        let key = person.identityKey;
+        for (const [existingKey, candidate] of peopleByIdentity.entries()) {
+          if (attendanceNameKey(candidate.name) === nameKey) {
+            key = existingKey;
+            break;
+          }
+        }
+        if (peopleByIdentity.has(key)) {
+          const current = peopleByIdentity.get(key);
+          if (!current.department && person.department) current.department = person.department;
+        } else {
+          peopleByIdentity.set(key, person);
+        }
+      });
+      const people = Array.from(peopleByIdentity.values())
+        .sort((a, b) => a.name.localeCompare(b.name, 'id') || a.identityKey.localeCompare(b.identityKey));
       const rows = people.map(person => {
-        const day = attendanceByPerson.get(person.identityKey);
+        let day = attendanceByIdentity.get(person.identityKey);
+        if (!day) {
+          const nameKey = attendanceNameKey(person.name);
+          for (const candidate of attendanceByIdentity.values()) {
+            if (attendanceNameKey(candidate.name) === nameKey) {
+              day = candidate;
+              break;
+            }
+          }
+        }
         const checkIn = day && day.checkIn;
         const checkOut = day && day.checkOut;
         const excuse = day && day.excuse;
@@ -3907,8 +4055,8 @@
             <span class="today-indicator ${indicatorClass}" aria-label="${esc(status)}">${indicator}</span>
             <div><strong>${esc(person.name)}</strong><small>${esc(status)}</small></div>
           </div></td>
-          <td>${checkIn ? esc(activityTime(checkIn)) : '-'}</td>
-          <td>${checkOut ? esc(activityTime(checkOut)) : '-'}</td>
+          <td><span class="today-time ${checkIn ? '' : 'pending'}">${checkIn ? esc(activityTime(checkIn)) : '-'}</span></td>
+          <td><span class="today-time ${checkOut ? '' : 'pending'}">${checkOut ? esc(activityTime(checkOut)) : '-'}</span></td>
           <td>${esc(reason)}</td>
         </tr>`;
       });
@@ -5170,13 +5318,382 @@
       }
     }
 
+    async function masterDataRequest(action, values = {}) {
+      const payload = { ...values, action, idToken: values.idToken || adminIdToken };
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.message || 'Permintaan Master Peserta gagal.');
+      return result;
+    }
+
+    function loadGoogleIdentityLibrary() {
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Layanan login Google tidak dapat dimuat. Periksa koneksi internet.'));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function setupGoogleSignIn() {
+      const signInButton = document.getElementById('googleSignInButton');
+      const signInTrigger = document.getElementById('adminSignInTrigger');
+      if (googleSignInReady) {
+        signInButton.hidden = false;
+        signInTrigger.hidden = true;
+        return;
+      }
+      if (googleSignInPromise) return googleSignInPromise;
+      googleSignInPromise = (async () => {
+        const response = await fetch(`${API_URL}?action=googleAuthConfig`);
+        const config = await response.json();
+        if (!response.ok || !config.ok || !config.clientId) {
+          throw new Error(config.message || 'Konfigurasi login Google admin tidak tersedia.');
+        }
+        await loadGoogleIdentityLibrary();
+        window.google.accounts.id.initialize({
+          client_id: config.clientId,
+          callback: handleGoogleCredential,
+          auto_select: false
+        });
+        signInButton.innerHTML = '';
+        window.google.accounts.id.renderButton(signInButton, {
+          theme: 'outline',
+          size: 'large',
+          text: 'signin_with',
+          shape: 'rectangular',
+          locale: 'id'
+        });
+        signInButton.hidden = false;
+        signInTrigger.hidden = true;
+        googleSignInReady = true;
+      })();
+      try {
+        await googleSignInPromise;
+      } catch (error) {
+        googleSignInPromise = null;
+        signInButton.hidden = true;
+        signInTrigger.hidden = false;
+        throw error;
+      }
+    }
+
+    async function handleGoogleCredential(response) {
+      if (!response || !response.credential) {
+        showMasterNotice('masterNotice', 'Google tidak mengirim token identitas. Coba masuk kembali.', true);
+        return;
+      }
+      try {
+        const login = await masterDataRequest('adminLogin', { idToken: response.credential });
+        adminIdToken = response.credential;
+        await loadMasterData();
+        showMasterNotice('masterNotice', `Akses admin aktif untuk ${login.email}.`);
+      } catch (error) {
+        adminIdToken = '';
+        showMasterNotice('masterNotice', error.message, true);
+      }
+    }
+
+    function showMasterNotice(id, message, isError = false) {
+      const notice = document.getElementById(id);
+      notice.textContent = message;
+      notice.classList.toggle('error', isError);
+      notice.classList.add('visible');
+    }
+
+    function hideMasterNotice(id) {
+      const notice = document.getElementById(id);
+      notice.textContent = '';
+      notice.classList.remove('visible', 'error');
+    }
+
+    function masterDate(value) {
+      const date = String(value || '').slice(0, 10);
+      return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '-';
+    }
+
+    async function loadMasterData() {
+      const result = await masterDataRequest('getMasterData');
+      participantData = result.participants || [];
+      participantAliases = result.aliases || [];
+      document.getElementById('participantManagement').hidden = false;
+      document.getElementById('aliasReviewPanel').hidden = false;
+      document.getElementById('masterAccessPanel').hidden = true;
+      document.getElementById('addParticipantBtn').hidden = false;
+      document.getElementById('masterLogoutBtn').hidden = false;
+      document.getElementById('refreshMasterDataBtn').hidden = false;
+      renderParticipantRows();
+      renderPendingAliases();
+    }
+
+    function filteredParticipants() {
+      const query = document.getElementById('participantSearch').value.trim().toLocaleLowerCase('id-ID');
+      return participantData.filter(person => {
+        const searchable = [
+          person.fullName, person.nim, person.department, person.studyProgram, person.university
+        ].join(' ').toLocaleLowerCase('id-ID');
+        return (!query || searchable.includes(query)) &&
+          (!participantStatusFilter || person.internshipStatus === participantStatusFilter);
+      }).sort((a, b) => String(a.fullName || '').localeCompare(String(b.fullName || ''), 'id'));
+    }
+
+    function renderParticipantRows() {
+      const people = filteredParticipants();
+      const activeCount = participantData.filter(person => person.internshipStatus === 'Aktif').length;
+      const completedCount = participantData.filter(person => person.internshipStatus === 'Selesai Magang').length;
+      const inactiveCount = participantData.filter(person => person.internshipStatus === 'Nonaktif').length;
+      document.getElementById('activeParticipantCount').textContent = activeCount;
+      document.getElementById('completedParticipantCount').textContent = completedCount;
+      document.getElementById('inactiveParticipantCount').textContent = inactiveCount;
+      document.getElementById('allParticipantFilterCount').textContent = participantData.length;
+      document.getElementById('activeParticipantFilterCount').textContent = activeCount;
+      document.getElementById('completedParticipantFilterCount').textContent = completedCount;
+      document.getElementById('inactiveParticipantFilterCount').textContent = inactiveCount;
+      document.querySelectorAll('[data-participant-status]').forEach(button => {
+        const selected = button.dataset.participantStatus === participantStatusFilter;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+
+      const pageCount = Math.max(1, Math.ceil(people.length / PARTICIPANTS_PAGE_SIZE));
+      participantCurrentPage = Math.min(participantCurrentPage, pageCount);
+      const startIndex = (participantCurrentPage - 1) * PARTICIPANTS_PAGE_SIZE;
+      const pagePeople = people.slice(startIndex, startIndex + PARTICIPANTS_PAGE_SIZE);
+      document.getElementById('participantCount').textContent = people.length
+        ? `Menampilkan ${startIndex + 1} sampai ${Math.min(startIndex + pagePeople.length, people.length)} dari ${people.length} data`
+        : 'Menampilkan 0 data';
+      document.getElementById('participantCurrentPage').textContent = participantCurrentPage;
+      document.getElementById('participantPrevBtn').disabled = participantCurrentPage <= 1;
+      document.getElementById('participantNextBtn').disabled = participantCurrentPage >= pageCount;
+      document.getElementById('participantRows').innerHTML = pagePeople.length ? pagePeople.map((person, index) => `
+        <tr>
+          <td>${startIndex + index + 1}</td>
+          <td><strong>${esc(person.fullName)}</strong><small class="participant-id-caption">ID ${esc(person.participantId)}</small></td>
+          <td>${esc(person.nim || '-')}</td>
+          <td>${esc(person.faculty || '-')}</td>
+          <td>${esc(person.department || '-')}</td>
+          <td>${esc(person.studyProgram || '-')}</td>
+          <td>${esc(person.university || '-')}</td>
+          <td>${esc(masterDate(person.internshipStart))}</td>
+          <td>${esc(masterDate(person.internshipEnd))}</td>
+          <td><span class="app-status ${person.internshipStatus === 'Aktif' ? '' : 'warning'}">${esc(person.internshipStatus === 'Selesai Magang' ? 'Selesai' : person.internshipStatus || 'Tidak diketahui')}</span></td>
+          <td><div class="participant-row-actions">
+            <button class="master-button action-detail" type="button" data-participant-action="detail" data-participant-id="${esc(person.participantId)}">◉ Detail</button>
+            <button class="master-button action-edit" type="button" data-participant-action="edit" data-participant-id="${esc(person.participantId)}">✎ Edit</button>
+            <button class="master-button action-alias" type="button" data-participant-action="aliases" data-participant-id="${esc(person.participantId)}" title="Kelola Alias Nama">♧ Alias</button>
+            ${person.internshipStatus !== 'Nonaktif' ? `<button class="master-button" type="button" data-participant-action="deactivate" data-participant-id="${esc(person.participantId)}">Ⅱ Nonaktifkan</button>` : ''}
+            <button class="master-button danger" type="button" data-participant-action="delete" data-participant-id="${esc(person.participantId)}">▣ Hapus</button>
+          </div></td>
+        </tr>`).join('') : '<tr><td class="app-empty" colspan="11">Tidak ada peserta yang cocok dengan pencarian atau filter.</td></tr>';
+    }
+
+    function activeParticipantOptions(selectedId = '') {
+      return participantData.filter(person => person.internshipStatus === 'Aktif').map(person =>
+        `<option value="${esc(person.participantId)}" ${String(person.participantId) === String(selectedId) ? 'selected' : ''}>${esc(person.participantId)} — ${esc(person.fullName)}</option>`
+      ).join('');
+    }
+
+    function renderPendingAliases() {
+      const pending = participantAliases.filter(alias => alias.status === 'PENDING');
+      document.getElementById('pendingAliasCount').textContent = `${pending.length} menunggu`;
+      document.getElementById('pendingAliasRows').innerHTML = pending.length ? pending.map(alias => `
+        <tr>
+          <td><strong>${esc(alias.aliasName)}</strong><small class="participant-id-caption">Presensi ${esc(alias.attendanceId || '-')}</small></td>
+          <td>${esc(masterDate(alias.submittedDate))}</td>
+          <td>${esc(alias.department || '-')}</td>
+          <td><select aria-label="Pilih peserta tujuan untuk ${esc(alias.aliasName)}"><option value="">Pilih ID dan nama...</option>${activeParticipantOptions()}</select></td>
+          <td><div class="participant-row-actions">
+            <button class="master-button primary" type="button" data-alias-action="verify" data-alias-id="${esc(alias.aliasId)}">Verifikasi</button>
+            <button class="master-button danger" type="button" data-alias-action="reject" data-alias-id="${esc(alias.aliasId)}">Tolak</button>
+          </div></td>
+        </tr>`).join('') : '<tr><td class="app-empty" colspan="5">Tidak ada nama yang menunggu verifikasi.</td></tr>';
+    }
+
+    function participantById(participantId) {
+      return participantData.find(person => String(person.participantId) === String(participantId));
+    }
+
+    function openParticipantForm(person) {
+      const form = document.getElementById('participantForm');
+      form.reset();
+      hideMasterNotice('participantFormError');
+      document.getElementById('participantFormTitle').textContent = person ? 'Edit Data Peserta' : 'Tambah Peserta Baru';
+      document.getElementById('participantIdInput').value = person ? person.participantId : '';
+      const statusSelect = form.elements.namedItem('internshipStatus');
+      const inactiveOption = statusSelect.querySelector('option[value="Nonaktif"]');
+      if (inactiveOption) inactiveOption.remove();
+      if (person && person.internshipStatus === 'Nonaktif') {
+        statusSelect.add(new Option('Nonaktif', 'Nonaktif'));
+      }
+      PARTICIPANT_FORM_FIELDS.forEach(field => {
+        const input = form.elements.namedItem(field);
+        const value = person ? String(person[field] || '') : '';
+        input.value = ['internshipStart', 'internshipEnd'].includes(field) ? value.slice(0, 10) : value;
+      });
+      if (!person) statusSelect.value = 'Aktif';
+      document.getElementById('participantFormModal').classList.add('open');
+    }
+
+    async function openParticipantDetails(person) {
+      selectedMasterParticipantId = String(person.participantId);
+      document.getElementById('participantDetailTitle').textContent = person.fullName;
+      document.getElementById('participantDetailContent').innerHTML = '';
+      document.getElementById('participantHistoryRows').innerHTML =
+        '<tr><td class="app-empty" colspan="8">Memuat riwayat presensi...</td></tr>';
+      showMasterNotice('participantHistoryNotice', 'Memuat riwayat presensi...');
+      document.getElementById('participantDetailModal').classList.add('open');
+      try {
+        const result = await masterDataRequest('getParticipantDetails', { participantId: person.participantId });
+        if (selectedMasterParticipantId !== String(person.participantId)) return;
+        const details = result.participant;
+        const fields = [
+          ['ID Peserta', 'participantId'], ['Nama Lengkap', 'fullName'], ['NIM / NIS', 'nim'],
+          ['Fakultas', 'faculty'], ['Jurusan', 'department'], ['Program Studi', 'studyProgram'],
+          ['Universitas / Kampus', 'university'], ['Nomor Telepon', 'phone'], ['Email', 'email'],
+          ['Tanggal Mulai Magang', 'internshipStart'], ['Tanggal Selesai Magang', 'internshipEnd'],
+          ['Status Magang', 'internshipStatus']
+        ];
+        const aliases = [...new Set((result.aliases || [])
+          .filter(alias => ['ACTIVE', 'VERIFIED'].includes(alias.status))
+          .map(alias => String(alias.aliasName || '').trim())
+          .filter(Boolean))];
+        document.getElementById('participantDetailContent').innerHTML =
+          `<div class="participant-profile-grid">${fields.map(([label, key]) => `
+            <div class="participant-profile-item"><small>${label}</small><strong>${esc(details[key] || '-')}</strong></div>
+          `).join('')}
+            <div class="participant-profile-item"><small>Alias Nama</small><strong>${esc(aliases.join(', ') || '-')}</strong></div>
+          </div>`;
+        const history = result.attendanceHistory || [];
+        const historyByDate = new Map();
+        history.forEach(record => {
+          const date = dateKey(record.date);
+          if (!historyByDate.has(date)) {
+            historyByDate.set(date, {
+              date,
+              name: record.name || person.fullName,
+              department: record.department || person.department,
+              status: record.status || '-',
+              attendanceType: record.attendanceType || '-',
+              reason: record.reason || '-',
+              checkIn: '',
+              checkOut: ''
+            });
+          }
+          const item = historyByDate.get(date);
+          const isCheckout = record.attendanceType === 'Pulang' ||
+            ['Hadir Pulang', 'Terlambat Pulang'].includes(record.status);
+          const time = formatTime(record.arrival || record.checkout || record.createdAt);
+          if (isCheckout) {
+            if (!item.checkOut || parseTimeMinutes(time) > parseTimeMinutes(item.checkOut)) item.checkOut = time;
+          } else if (record.status !== 'Ijin' && record.status !== 'Izin' && record.status !== 'Sakit' && record.status !== 'Tidak Hadir') {
+            if (!item.checkIn || parseTimeMinutes(time) < parseTimeMinutes(item.checkIn)) item.checkIn = time;
+          }
+          if (!isCheckout) {
+            if (record.status && record.status !== '-') item.status = record.status;
+            if (record.attendanceType && record.attendanceType !== '-') item.attendanceType = record.attendanceType;
+            if (record.reason) item.reason = record.reason;
+          }
+          if (!item.name && record.name) item.name = record.name;
+          if (!item.department && record.department) item.department = record.department;
+        });
+        const groupedHistory = Array.from(historyByDate.values()).sort((a, b) => b.date.localeCompare(a.date));
+        document.getElementById('participantHistoryRows').innerHTML = groupedHistory.length
+          ? groupedHistory.map(item => `<tr>
+              <td>${esc(masterDate(item.date))}</td><td>${esc(item.name || '-')}</td>
+              <td>${esc(item.status || '-')}</td><td>${esc(item.attendanceType || '-')}</td>
+              <td>${esc(item.checkIn || '-')}</td>
+              <td>${esc(item.checkOut || '-')}</td>
+              <td>${esc(item.department || '-')}</td><td>${esc(item.reason || '-')}</td>
+            </tr>`).join('')
+          : '<tr><td class="app-empty" colspan="8">Belum ada riwayat presensi.</td></tr>';
+        showMasterNotice('participantHistoryNotice', `${result.attendanceCount || 0} catatan presensi ditemukan.`);
+      } catch (error) {
+        if (selectedMasterParticipantId === String(person.participantId)) {
+          document.getElementById('participantHistoryRows').innerHTML =
+            '<tr><td class="app-empty" colspan="8">Riwayat presensi gagal dimuat.</td></tr>';
+          showMasterNotice('participantHistoryNotice', error.message, true);
+        }
+      }
+    }
+
+    function openAliasManager(participantId) {
+      const person = participantById(participantId);
+      if (!person) return;
+      selectedMasterParticipantId = String(person.participantId);
+      document.getElementById('aliasManageTitle').textContent = `Alias Nama — ${person.fullName}`;
+      resetAliasEdit();
+      document.getElementById('aliasNameInput').disabled = person.internshipStatus !== 'Aktif';
+      document.getElementById('addAliasBtn').disabled = person.internshipStatus !== 'Aktif';
+      hideMasterNotice('aliasManageNotice');
+      renderParticipantAliases();
+      document.getElementById('aliasManageModal').classList.add('open');
+    }
+
+    function renderParticipantAliases() {
+      const person = participantById(selectedMasterParticipantId);
+      const aliases = participantAliases.filter(alias =>
+        alias.status === 'ACTIVE' && String(alias.participantId) === String(selectedMasterParticipantId)
+      );
+      document.getElementById('participantAliasRows').innerHTML = aliases.length ? aliases.map(alias => `
+        <tr>
+          <td>${esc(alias.aliasName)}</td><td>${esc(masterDate(alias.createdAt))}</td>
+          <td><div class="participant-row-actions">
+            ${person && person.internshipStatus === 'Aktif' ? `<button class="master-button" type="button" data-edit-alias="${esc(alias.aliasId)}">Edit Alias</button>` : ''}
+            <button class="master-button danger" type="button" data-remove-alias="${esc(alias.aliasId)}">Hapus Alias</button>
+          </div></td>
+        </tr>`).join('') : '<tr><td class="app-empty" colspan="3">Belum ada alias terverifikasi.</td></tr>';
+    }
+
+    function resetAliasEdit() {
+      selectedEditingAliasId = '';
+      document.getElementById('aliasNameInput').value = '';
+      document.getElementById('addAliasBtn').textContent = 'Tambah Alias';
+      document.getElementById('cancelAliasEditBtn').hidden = true;
+    }
+
+    async function saveParticipantAlias() {
+      const input = document.getElementById('aliasNameInput');
+      const aliasName = input.value.trim();
+      if (!aliasName) {
+        showMasterNotice('aliasManageNotice', 'Masukkan variasi nama yang ingin disimpan.', true);
+        return;
+      }
+      const button = document.getElementById('addAliasBtn');
+      const editingAlias = Boolean(selectedEditingAliasId);
+      button.disabled = true;
+      try {
+        const result = await masterDataRequest(editingAlias ? 'editAlias' : 'addAlias', editingAlias
+          ? { aliasId: selectedEditingAliasId, aliasName }
+          : { participantId: selectedMasterParticipantId, aliasName });
+        await loadMasterData();
+        resetAliasEdit();
+        renderParticipantAliases();
+        showMasterNotice('aliasManageNotice', result.message || 'Alias berhasil disimpan.');
+      } catch (error) {
+        showMasterNotice('aliasManageNotice', error.message, true);
+      } finally {
+        const person = participantById(selectedMasterParticipantId);
+        button.disabled = !person || person.internshipStatus !== 'Aktif';
+      }
+    }
+
     function setupMasterDataUi() {
-      document.getElementById('refreshPublicParticipantsBtn').addEventListener('click', async () => {
-        const button = document.getElementById('refreshPublicParticipantsBtn');
+      document.getElementById('adminSignInTrigger').addEventListener('click', async event => {
+        const button = event.currentTarget;
         button.disabled = true;
+        hideMasterNotice('masterNotice');
         try {
-          await loadPublicParticipants();
-          hideMasterNotice('masterNotice');
+          await setupGoogleSignIn();
         } catch (error) {
           showMasterNotice('masterNotice', error.message, true);
         } finally {
@@ -5184,32 +5701,12 @@
         }
       });
 
-      document.getElementById('adminSignInTrigger').addEventListener('click', async () => {
-        const button = document.getElementById('adminSignInTrigger');
-        button.disabled = true;
-        hideMasterNotice('masterNotice');
-        try {
-          await setupGoogleSignIn();
-        } catch (error) {
-          const notConfigured = /GOOGLE_CLIENT_ID|ADMIN_EMAILS/.test(error.message);
-          showMasterNotice(
-            'masterNotice',
-            notConfigured
-              ? 'Pengelolaan admin belum dikonfigurasi. Daftar peserta aktif tetap dapat dilihat.'
-              : error.message,
-            true
-          );
-        } finally {
-          button.disabled = false;
-        }
-      });
-
-      document.getElementById('refreshMasterDataBtn').addEventListener('click', async () => {
-        const button = document.getElementById('refreshMasterDataBtn');
+      document.getElementById('refreshMasterDataBtn').addEventListener('click', async event => {
+        const button = event.currentTarget;
         button.disabled = true;
         try {
           await loadMasterData();
-          showMasterNotice('masterNotice', 'Data Master Peserta berhasil diperbarui.');
+          showMasterNotice('masterNotice', 'Data peserta berhasil diperbarui.');
         } catch (error) {
           showMasterNotice('masterNotice', error.message, true);
         } finally {
@@ -5223,7 +5720,6 @@
         participantAliases = [];
         document.getElementById('participantManagement').hidden = true;
         document.getElementById('aliasReviewPanel').hidden = true;
-        document.getElementById('publicParticipantView').hidden = false;
         document.getElementById('masterAccessPanel').hidden = false;
         document.getElementById('addParticipantBtn').hidden = true;
         document.getElementById('refreshMasterDataBtn').hidden = true;
@@ -5231,42 +5727,73 @@
         document.getElementById('adminSignInTrigger').hidden = false;
         document.getElementById('googleSignInButton').hidden = true;
         hideMasterNotice('masterNotice');
-        loadPublicParticipants().catch(error => showMasterNotice('masterNotice', error.message, true));
       });
 
       document.getElementById('addParticipantBtn').addEventListener('click', () => openParticipantForm(null));
+      document.getElementById('participantSearch').addEventListener('input', () => {
+        participantCurrentPage = 1;
+        renderParticipantRows();
+      });
+      document.querySelector('.participant-status-filters').addEventListener('click', event => {
+        const button = event.target.closest('[data-participant-status]');
+        if (!button) return;
+        participantStatusFilter = button.dataset.participantStatus;
+        participantCurrentPage = 1;
+        renderParticipantRows();
+      });
+      document.getElementById('participantPrevBtn').addEventListener('click', () => {
+        participantCurrentPage = Math.max(1, participantCurrentPage - 1);
+        renderParticipantRows();
+      });
+      document.getElementById('participantNextBtn').addEventListener('click', () => {
+        participantCurrentPage++;
+        renderParticipantRows();
+      });
+
       document.getElementById('participantRows').addEventListener('click', async event => {
         const button = event.target.closest('[data-participant-action]');
         if (!button) return;
         const person = participantById(button.dataset.participantId);
         if (!person) return;
-        if (button.dataset.participantAction === 'detail') {
+        const action = button.dataset.participantAction;
+        if (action === 'detail') {
           openParticipantDetails(person);
-        } else if (button.dataset.participantAction === 'edit') {
+          return;
+        }
+        if (action === 'edit') {
           openParticipantForm(person);
-        } else if (button.dataset.participantAction === 'aliases') {
+          return;
+        }
+        if (action === 'aliases') {
           openAliasManager(person.participantId);
-        } else if (button.dataset.participantAction === 'deactivate' || button.dataset.participantAction === 'delete') {
-          const deleting = button.dataset.participantAction === 'delete';
-          const prompt = deleting
-            ? `Hapus ${person.fullName} (${person.participantId}) dari daftar? Data identitas akan diarsipkan agar riwayat presensi tetap terhubung.`
-            : `Nonaktifkan ${person.fullName} (${person.participantId})? Peserta tidak dapat melakukan presensi baru, tetapi riwayat tetap tersimpan.`;
-          if (!confirm(prompt)) return;
-          button.disabled = true;
-          try {
-            const result = await masterDataRequest(
-              deleting ? 'deleteParticipant' : 'deactivateParticipant',
-              { participantId: person.participantId }
-            );
-            await loadMasterData();
-            showMasterNotice('masterNotice', result.message || (deleting
-              ? 'Peserta dihapus dari daftar dan riwayat tetap terhubung.'
-              : 'Peserta berhasil dinonaktifkan.'));
-          } catch (error) {
-            showMasterNotice('masterNotice', error.message, true);
-          } finally {
-            button.disabled = false;
+          return;
+        }
+
+        button.disabled = true;
+        try {
+          let apiAction;
+          let values = { participantId: person.participantId };
+          if (action === 'deactivate') {
+            if (!confirm(`Nonaktifkan ${person.fullName} (${person.participantId})? Riwayat presensi akan tetap tersimpan.`)) return;
+            apiAction = 'deactivateParticipant';
+          } else if (action === 'delete') {
+            const details = await masterDataRequest('getParticipantDetails', { participantId: person.participantId });
+            if (details.attendanceCount > 0) {
+              if (!confirm(`${person.fullName} memiliki ${details.attendanceCount} catatan presensi. Klik OK untuk mengarsipkan peserta sebagai Nonaktif agar riwayat tetap terhubung. Penghapusan permanen tidak tersedia selama riwayat masih ada.`)) return;
+              apiAction = 'archiveParticipant';
+            } else {
+              if (!confirm(`Hapus permanen ${person.fullName} (${person.participantId}) beserta identitas dan alias terkait? Tindakan ini tidak dapat dibatalkan.`)) return;
+              apiAction = 'deleteParticipant';
+              values.confirmPermanent = true;
+            }
           }
+          const result = await masterDataRequest(apiAction, values);
+          await loadMasterData();
+          showMasterNotice('masterNotice', result.message || 'Perubahan berhasil disimpan.');
+        } catch (error) {
+          showMasterNotice('masterNotice', error.message, true);
+        } finally {
+          button.disabled = false;
         }
       });
 
@@ -5282,7 +5809,8 @@
           document.getElementById('participantFormModal').classList.remove('open');
           await loadMasterData();
           const participantId = result.participant && result.participant.participantId;
-          showMasterNotice('masterNotice', `${result.message || 'Data peserta berhasil disimpan ke Google Spreadsheet.'}${participantId ? ` ID Peserta: ${participantId}.` : ''}`);
+          showMasterNotice('masterNotice',
+            `${result.message || 'Data peserta berhasil disimpan.'}${participantId ? ` ID Peserta: ${participantId}.` : ''}`);
         } catch (error) {
           showMasterNotice('participantFormError', error.message, true);
         } finally {
@@ -5294,24 +5822,23 @@
         const button = event.target.closest('[data-alias-action]');
         if (!button) return;
         const row = button.closest('tr');
-        const aliasId = button.dataset.aliasId;
         const action = button.dataset.aliasAction;
-        let values = { aliasId };
+        const values = { aliasId: button.dataset.aliasId };
         if (action === 'verify') {
           const participantId = row.querySelector('select').value;
           if (!participantId) {
-            showMasterNotice('masterNotice', 'Pilih peserta tujuan sebelum memverifikasi alias.', true);
+            showMasterNotice('masterNotice', 'Pilih peserta tujuan untuk memverifikasi nama.', true);
             return;
           }
           values.participantId = participantId;
-        } else if (action === 'reject' && !confirm('Tolak variasi nama ini? Baris presensi tidak akan digabung ke peserta mana pun.')) {
+        } else if (!confirm('Tolak nama ini? Catatan presensi akan tetap tidak tertaut.')) {
           return;
         }
         button.disabled = true;
         try {
           const result = await masterDataRequest(action === 'verify' ? 'verifyAlias' : 'rejectAlias', values);
           await loadMasterData();
-          showMasterNotice('masterNotice', result.message || (action === 'verify' ? 'Alias berhasil diverifikasi.' : 'Permintaan alias ditolak.'));
+          showMasterNotice('masterNotice', result.message || 'Verifikasi nama berhasil diproses.');
         } catch (error) {
           showMasterNotice('masterNotice', error.message, true);
         } finally {
@@ -5328,33 +5855,8 @@
         document.getElementById('participantDetailModal').classList.remove('open');
         if (person) openParticipantForm(person);
       });
-      document.getElementById('addAliasBtn').addEventListener('click', async () => {
-        const input = document.getElementById('aliasNameInput');
-        const aliasName = input.value.trim();
-        if (!aliasName) {
-          showMasterNotice('aliasManageNotice', selectedEditingAliasId ? 'Masukkan nama alias yang baru.' : 'Masukkan variasi nama yang ingin ditambahkan.', true);
-          return;
-        }
-        const button = document.getElementById('addAliasBtn');
-        const editingAlias = Boolean(selectedEditingAliasId);
-        button.disabled = true;
-        try {
-          const result = editingAlias
-            ? await masterDataRequest('editAlias', { aliasId: selectedEditingAliasId, aliasName })
-            : await masterDataRequest('addAlias', { participantId: selectedMasterParticipantId, aliasName });
-          await loadMasterData();
-          resetAliasEdit();
-          renderParticipantAliases();
-          showMasterNotice('aliasManageNotice', result.message || (editingAlias
-            ? 'Alias nama berhasil diperbarui.'
-            : 'Alias berhasil ditambahkan dan diverifikasi.'));
-        } catch (error) {
-          showMasterNotice('aliasManageNotice', error.message, true);
-        } finally {
-          const person = participantById(selectedMasterParticipantId);
-          button.disabled = !person || person.internshipStatus !== 'Aktif';
-        }
-      });
+      document.getElementById('addAliasBtn').addEventListener('click', saveParticipantAlias);
+      document.getElementById('cancelAliasEditBtn').addEventListener('click', resetAliasEdit);
       document.getElementById('participantAliasRows').addEventListener('click', async event => {
         const editButton = event.target.closest('[data-edit-alias]');
         if (editButton) {
@@ -5369,8 +5871,7 @@
           return;
         }
         const button = event.target.closest('[data-remove-alias]');
-        if (!button) return;
-        if (!confirm('Hapus alias ini? Presensi terdahulu tetap tercatat dan tidak berubah.')) return;
+        if (!button || !confirm('Hapus alias ini dari pemetaan aktif? Riwayat presensi yang sudah tertaut tetap aman.')) return;
         button.disabled = true;
         try {
           const result = await masterDataRequest('deleteAlias', { aliasId: button.dataset.removeAlias });
@@ -5382,17 +5883,10 @@
           button.disabled = false;
         }
       });
-      document.getElementById('cancelAliasEditBtn').addEventListener('click', resetAliasEdit);
 
       document.querySelectorAll('[data-close-modal]').forEach(button => button.addEventListener('click', () => {
         document.getElementById(button.dataset.closeModal).classList.remove('open');
       }));
-      ['participantSearch', 'participantUniversity', 'participantFaculty', 'participantDepartment',
-        'participantProgram', 'participantStatus', 'participantMonth', 'participantYear'
-      ].forEach(id => document.getElementById(id).addEventListener(
-        id === 'participantSearch' ? 'input' : 'change',
-        renderParticipantRows
-      ));
     }
 
     setupMasterDataUi();
@@ -5403,9 +5897,12 @@
       const isReport = button.dataset.view === 'reportView';
       const isMonitoring = button.dataset.view === 'monitorView';
       const isParticipants = button.dataset.view === 'participantsView';
-      document.getElementById('pageTitle').textContent = isReport ? 'Analisis Presensi' : button.querySelector('.nav-label').textContent;
+      document.getElementById('pageTitle').textContent = isReport
+        ? 'Analisis Presensi'
+        : isParticipants ? 'Data Peserta Magang' : button.querySelector('.nav-label').textContent;
       document.getElementById('pageBreadcrumb').textContent = isReport
         ? 'Monitoring dan rekapitulasi kehadiran peserta magang / PKL'
+        : isParticipants ? 'Pengelolaan identitas dan status peserta magang / PKL'
         : 'Monitoring kehadiran peserta magang / PKL';
       document.getElementById('analysisRangeControls').classList.toggle('visible', isReport || isMonitoring);
       document.getElementById('appContent').classList.toggle('analysis-mode', isReport);
@@ -5414,7 +5911,7 @@
         if (adminIdToken) {
           loadMasterData().catch(error => showMasterNotice('masterNotice', error.message, true));
         } else {
-          loadPublicParticipants().catch(error => showMasterNotice('masterNotice', error.message, true));
+          setupGoogleSignIn().catch(error => showMasterNotice('masterNotice', error.message, true));
         }
       }
     }));
